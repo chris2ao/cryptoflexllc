@@ -272,3 +272,15 @@ export {
   AdvisoryLagTimelineDiagram,
   PatchNightPipelineDiagram,
 } from "./diagrams-deploy-is-not-done-maintaining-a-vibecoded-app";
+export {
+  HomeServerOneAddressDiagram,
+  MemoryOverflowDiagram,
+  ResearchVersusDecisionDiagram,
+  StudioSpecMultipliersDiagram,
+} from "./diagrams-mac-mini-to-mac-studio-migration";
+export {
+  ScriptGuardrailGatesDiagram,
+  TwoSessionHandshakeDiagram,
+  AddressSwapFramesDiagram,
+  PlanVersusRealityDiagram,
+} from "./diagrams-mac-mini-to-mac-studio-migration-runbook";

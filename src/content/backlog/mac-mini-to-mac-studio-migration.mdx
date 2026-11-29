@@ -1,0 +1,301 @@
+---
+title: "Outgrowing the Mac Mini: Moving My Home AI Server to a Mac Studio"
+date: "2026-11-28"
+description: "A Mac mini that ran out of memory, a Mac Studio on a 36-month lease, and a migration runbook written before the hardware arrived. What the plan said, and what actually happened over one long night."
+tags:
+  - Home Lab
+  - AI Agents
+author: "Chris Johnson"
+readingTime: "22 min read"
+featured: false
+series: Home AI Lab
+seriesOrder: 1
+schemaType: Article
+coverImage: /blog/mac-mini-to-mac-studio-migration/infographic.jpg
+coverImageAlt: "Cover for the Mac mini to Mac Studio migration post, Home AI Lab series part 1. Left side: headline Forty gigabytes in a 24 GB box, a short deck, a red callout reading 143 GB written to the SSD as swap in nine and a half days, and a teal callout reading Same address about the Studio taking over the server's address. Center: a terminal block running vm_stat and sysctl vm.swapusage with the comment 40.5 GB asked, 24 GB owned, above a short capacity tank for the M4 Mac mini with 24 GB, where 40 GB of demand overflows the RAM limit line as 15.8 GB live memory, 17.2 GB compressed in amber and 7.5 GB swap in red. Right: a tall teal tank for the M5 Ultra Mac Studio with 96 GB running the same load, labeled 55 GB to spare and 42% full with no swap. A footer strip reads Cryptoflex LLC, From the Workshop."
+---
+
+My Mac mini wanted about 40 GB of memory and had 24. It made up the difference by compressing what it could and writing the rest to its SSD: 143 GB written to swap in nine and a half days. It was a great machine, and I'd outgrown it.
+
+## A Great Machine, Outgrown
+
+I bought the Mac mini a couple of years ago to get my feet wet with local AI. It's an M4 from 2024 with a 10-core CPU, 24 GB of unified memory and a 256 GB SSD. My first local-model experiments were too slow for day-to-day work, which is how I ended up using [Claude Code](/blog/getting-started-with-claude-code). After that I [ran it headless as an always-on AI server](/blog/headless-mac-mini-openclaw-power-tips).
+
+Then it quietly became two machines in one. It was my desktop, and it was the house's server. The 256 GB disk was small enough that CryptoFlix, [my self-hosted media app](/blog/plex-jellyfin-or-build-it-yourself-cryptoflix), already lived on an external drive.
+
+By the day the Studio arrived, the mini was running 21 background services and scheduled jobs. They fall into six groups.
+
+| Group | What's in it |
+|---|---|
+| Scheduled chores | Eleven timed jobs: the Gmail agent's three schedules, four memory upkeep jobs, a temp-file cleanup, two jobs of my own (Plasticity), a weekly check for new MCP versions |
+| OpenClaw | The [agent gateway](/blog/openclaw-deployment-part-5-is-openclaw-still-the-one) that also runs my Telegram bot |
+| Family site | The [family biography site](/blog/family-wiki-biography-blueprint) |
+| CryptoFlix | Its watchdog, the web app, and Jellyfin |
+| Shared memory | The [memory server for Claude Code](/blog/claude-harness-modernization-2-memory), its watchdog, and a proxy that lets my PC use it |
+| Plumbing | Syncthing, which keeps my Claude Code configuration in sync across machines, and Ollama, which runs a local embedding model for memory search |
+
+Every other device in the house found these services at one network address: the PC, the MacBook Pro, the TVs, the DNS server. That's what makes moving a server harder than moving a laptop.
+
+<HomeServerOneAddressDiagram />
+
+## Forty Gigabytes in a Twenty-Four Gigabyte Box
+
+A research inventory on October 12 found the mini 6.1 GB into a 7.2 GB swap file. The next day I measured it with `vm_stat`, swap usage and `ps`.
+
+| Memory state | Size |
+|---|---|
+| Wired (the system's own) | 4.5 GB |
+| Active | 5.7 GB |
+| Inactive | 5.6 GB |
+| Compressed | 17.2 GB |
+| Swap on the SSD | 7.5 GB |
+
+That adds up to about 40.5 GB of demand in 24 GB of RAM. The largest single holder wasn't an AI service at all. It was Chrome, at roughly 6 GB across 50 tabs. Node services and Claude Code sessions came next.
+
+<MemoryOverflowDiagram />
+
+<Info title="Why compressed memory and swap hurt">
+When RAM fills up, macOS first squeezes idle pages into a compressed form, which costs CPU time every time they're touched. When that isn't enough, it writes pages to the SSD, which costs write cycles on the only internal disk the mini has.
+</Info>
+
+Running agents and hosting applications on the same box is what did it, and under load it showed up as stalls. The research pass put it plainly: my load of Claude sessions, MCP servers, OpenClaw with an 8 GB Node heap and Jellyfin transcodes already exceeded 24 GB.
+
+## The Research Said One Thing, I Did Another
+
+On October 12 I ran a deep-research pass in Claude Code before I'd picked any hardware. Three parallel agents covered Migration Assistant and headless setup, how to move each service, and the Mac Studio lineup. Between them they read 40+ web sources, and they ran a live inventory of the mini: background jobs, listening services, Homebrew, disks, sync config, DNS records and the CryptoFlix operations docs. I had the load-bearing claims re-checked against Apple's own pages.
+
+The recommendation was specific. Buy an M5 Max with 64 GB and 1 TB (the report added "Go to 128 GB only if you plan to run 70B-class local models"). Then skip Migration Assistant entirely, set the new Mac up clean, and copy the server data across with scripts.
+
+Why skip the tool that exists for exactly this job? Duplicates. Migration Assistant logs the source Mac out while it copies, and every migrated background job would start at first login on the new Mac while the mini was still running them. That's a second memory server, a second Gmail agent schedule, a second OpenClaw gateway on the same Telegram bot, and Syncthing with a cloned identity, which Syncthing's own docs list as a known failure.
+
+<Info title="What is Migration Assistant?">
+Apple's built-in tool for copying a user account, apps, settings and files from one Mac to another. It runs from the new Mac's Setup Assistant, and along with a Time Machine restore it's one of the two routes that carry the login keychain, privacy permissions and app activations across intact.
+</Info>
+
+Then I overruled my own research the next day. I leased a bigger machine than the report suggested, a **Mac Studio with an M5 Ultra, 96 GB of unified memory and a 2 TB SSD**, on a 36-month Apple Upgrade lease. 96 GB is the only memory size offered with that chip (the bigger sizes need the bigger chip), and memory can't be added later. Whatever headroom I bought, that's the headroom I've got for the life of the lease.
+
+<ResearchVersusDecisionDiagram />
+
+I also wanted a full replacement, not just the server jobs: apps, keychain, Messages, Chrome, files. That flips the method choice, because only Migration Assistant (or a Time Machine restore, which I had no backup for) moves all of that faithfully. The research had flagged the one real risk, duplicate services, so the fix was to park the services before cloning and let them arrive on the Studio switched off.
+
+| Option considered | What it gives | Verdict |
+|---|---|---|
+| Migration Assistant, Mac to Mac | Everything, including keychain, privacy grants and app activations | Used on clone night |
+| Clean setup plus file copy | Lowest downtime, but no keychain, privacy grants or app activations | Used only for the cutover's server data |
+| Restore from Time Machine | Same as Migration Assistant, but only as fresh as the last backup | Not used: I had no Time Machine backup |
+| Disk clone (Carbon Copy Cloner) | Its maker recommends Migration Assistant for a new Mac | Not used |
+| Target Disk Mode | Not available on Apple silicon | Not possible |
+
+Several principles from the research survived into the final plan.
+
+- Keep every path on disk identical. Same account name, created first, and the same external drive name. Claude Code keys project memory by path, background jobs use absolute paths, and Jellyfin stores absolute media paths.
+- Move the address, not the clients. If the Studio takes over the mini's network address, nothing else in the house needs to change.
+- Run each stateful service on exactly one Mac at a time. Stop it on the old Mac before starting it on the new one.
+- Move each service's hidden state with it. The memory extractor's ledger travels with the memory database (otherwise the Studio re-reads every old transcript and floods memory with duplicates), and Syncthing's keys travel with its data so the PC sees the same device.
+
+The research also set a realistic goal: "True zero downtime is not practical for single-writer services." The target wasn't zero downtime. It was zero unplanned breakage and one planned window.
+
+<Security title="Turn on Remote Login first">
+On Apple silicon with macOS 26 or later, FileVault can be unlocked over SSH after a restart. With Remote Login on, a power cut doesn't strand an always-on server at the disk-unlock screen until someone walks over to it.
+</Security>
+
+## What the Studio Changes
+
+The specs below come from Apple's tech-spec pages.
+
+| | Mac mini (old) | Mac Studio (new) | Change |
+|---|---|---|---|
+| Chip | M4 | M5 Ultra | two generations newer |
+| CPU | 10 cores | 30 cores | 3x |
+| GPU | 10-core | 64-core | 6.4x |
+| Neural Engine | 16-core | 32-core | 2x |
+| Unified memory | 24 GB | 96 GB | 4x |
+| Memory bandwidth | 120 GB/s | 1.2 TB/s | 10x |
+| Internal SSD | 256 GB | 2 TB | 8x |
+| Video engines | 1 decode, 1 encode | 2 decode, 4 encode | |
+| Ports | 3 x Thunderbolt 4 | 6 x Thunderbolt 5 | |
+| Ethernet | 1 Gb | 10 Gb | 10x |
+
+Everything the mini ran short on grows by 3x to 10x. Only single-core speed stays close, at about 14% faster, and that figure comes from a single Geekbench comparison I haven't verified myself.
+
+<StudioSpecMultipliersDiagram />
+
+Will the Studio swap? My migration guide's calculation starts from the mini's measurements and takes model sizes from a community source. My load of about 40 GB fits in 42% of 96 GB, so swap should sit near zero. Add a 32B local model and it's 62%, with about 36 GB free. A 70B model pushes it to 86%. It fits, but the Studio would start compressing again if Chrome and builds grew at the same time, so the guide calls 70B "a run-when-needed model, not an always-loaded one." Ollama's 30-minute keep-alive already unloads idle models.
+
+That's arithmetic, not a benchmark, though one number I can measure: on the evening of November 28, with every service running, the Studio's swap usage read zero. Nothing has been benchmarked on this exact Studio, and any local-model speeds I'd quote would come from community numbers on other machines. What I can say is that today's whole load fits in RAM with about 55 GB to spare, and CryptoFlix gets four hardware encoders and two decoders instead of one and one. That leaves room for more ambitious home AI projects, which is as specific as I'm going to get. They're what the rest of the Home AI Lab series is about.
+
+## Writing the Runbook Before the Studio Arrived
+
+On October 13, six weeks before delivery, I had Claude Code build the entire migration package while the Studio was still on order. It has three layers.
+
+The first layer is the guide, a long, living document in plain language. Every step has a line under it that starts "In plain words" and says what the step is for. On the shutdown order: "it is like closing a restaurant. Stop taking orders, then close the dining rooms, then the kitchen, then the power. Opening on the Studio runs the same list backwards." On ejecting the external drive: "eject means the Mac has finished writing and let go. Pulling a drive that is still held is how files get damaged."
+
+The second is the plan file, one shared table of steps. Every step has an ID (1.1, 3.2, 4.4a), exactly one owner (YOU, MINI or STUDIO) and a "when it passes" condition. Both Claude sessions read the same file.
+
+The third is the staged scripts: one per Claude-run step, plus a shared library, with a test suite that stubs every system command and touches nothing real. A code review and a security review on October 13 found issues, and every finding got fixed. Those scripts are where the risk lives.
+
+| Guardrail | What it prevents |
+|---|---|
+| Right Mac | Each script checks the hardware model and refuses the wrong Mac. Clone night copies the scripts to the Studio too, so this matters |
+| Armed | Nothing changes until I run an arming script by hand. Before that, only `--dry-run` works |
+| Pinned and dated | Arming records a fingerprint (sha256) of every script and expires after 30 days. A script edited after arming refuses to run |
+| In order | Each passed step leaves a marker and most later steps insist on it. The data pull refuses once the Studio is serving, so a stray rerun can't overwrite live data |
+| Yours only | Anything with sudo or a settings change refuses to run inside Claude Code, which can't answer a password prompt anyway |
+| Built-in checks | Each script ends with its own checks, prints `STEP <id> DONE` or `STEP <id> FAILED: <reason>`, and appends to a log on that Mac |
+
+<ScriptGuardrailGatesDiagram />
+
+<Tip title="Narrow rules beat blanket approval">
+In auto mode a separate checker reviews each command, and it would have blocked plenty of cutover work: removing a crontab, stopping services, a mirror copy that deletes. Three blocks in a row drop auto mode back to asking. Arming adds one exact permission rule per script, so the planned scripts run unattended while anything off-plan still meets the checker. Background is in Anthropic's [permission modes docs](https://code.claude.com/docs/en/permission-modes).
+</Tip>
+
+I kept three human gates on purpose: approving the one delete in pre-flight, the "go" before the freeze that starts downtime, and every password prompt.
+
+## Two Claude Sessions, One on Each Mac
+
+Who runs the plan when it spans two machines? Two Claude Code sessions, one on each Mac. `studio-captain` runs on the Studio and leads. `mini-operator` runs on the mini and carries out the mini's steps. I'm the one who does everything that needs a password, a cable or a click.
+
+They talk through Claude Code's [cross-session messaging](https://code.claude.com/docs/en/cross-session-messaging) with [Remote Control](https://code.claude.com/docs/en/remote-control), signed in to the same claude.ai account, which needs Claude Code 2.1.225 or newer. The messages travel through the Claude account over HTTPS, not the home network, so the link survives the address swap. It also let me reach `mini-operator` from the Claude app on my phone, which mattered because both Macs shared one monitor.
+
+<TwoSessionHandshakeDiagram />
+
+The protocol is three lines long.
+
+```text
+STUDIO -> MINI:    STEP 4.1 RUN
+MINI   -> STUDIO:  STEP 4.1 DONE   (or FAILED, with the script's full output)
+EITHER -> OTHER:   HOLD <reason>    (everything stops until the owner says continue)
+```
+
+The mini acts only on a `STEP <id> RUN` from `studio-captain` for a step it owns, and only by running that step's script exactly as listed. Anything else gets "HOLD needs owner." The guide has three rules for the pair: one brain decides and the two never edit the same file, a failed check means stop and roll back instead of fixing forward, and if messaging breaks I relay by hand.
+
+## The Plan as Designed
+
+The October design, refreshed on November 27, had five phases and two service pauses, one during the clone and one at cutover, with rollback available until the end.
+
+1. **Prepare the Studio** (about an hour, any day before). Ethernet only. Update macOS to the mini's version on a throwaway account and reserve a temporary network address. Then Erase All Content and Settings, so the Studio waits at the Hello screen and Migration Assistant can make my account the first one. That way every path matches.
+2. **Pre-flight on the mini** (about 20 minutes). Nothing stops. Record what's installed and scheduled, delete stale config copies that might hold an old key, and take a health baseline. Inventory apps, helpers, printers and sign-ins (never tokens).
+3. **Clone night** (about an hour, planned for 1 AM). Park the 21 job files in a staging folder and clear the crontab, so the copy carries them switched off. Run Migration Assistant, unticking Tailscale, then put the jobs back on the mini right away. On the Studio, check nothing is running and sign in to everything again.
+4. **The days in between.** The Studio becomes my desktop while the mini keeps serving. Cutover re-copies only six server-data folders.
+5. **Cutover** (planned 20 to 30 minutes of downtime). Freeze the mini, pull the six folders, eject and move the external drive, and swap the network addresses. Then start the Studio's services in reverse order: memory and Syncthing first, the CryptoFlix installer and the apps next, the schedulers last. Tailscale and the Verify checklist close it out.
+
+<Info title="Why the installer is a manual step">
+CryptoFlix's app, its Jellyfin data and its files live on the external drive that moves between the Macs. On a new Mac the installer re-asks for two macOS privacy permissions, so it's a step I run myself.
+</Info>
+
+The plan then called for a two-week soak with the mini powered on and its services disabled, as the rollback, and then an erase. Rollback itself would take about 30 minutes, because the mini is never changed beyond "disabled": it's the cutover run backwards.
+
+### The address swap
+
+Every device in the house already looks for the server at one address. Hand that address to the Studio, and nothing else has to be told about the move.
+
+<Info title="What is a DHCP reservation?">
+Your router hands out addresses automatically (DHCP). A reservation tells it to always give the same address to one particular machine. Moving the server's address means editing which machine the reservation points at.
+</Info>
+
+It takes three steps. The Studio starts on a temporary address. The mini moves to a parking address, and I renew it first. Then the Studio takes the server's address. At no point do two Macs hold the server's address at once.
+
+<AddressSwapFramesDiagram />
+
+### Closing the restaurant
+
+The shutdown runs in a fixed order, and start-up runs the same list reversed. Scheduled chores go first because they start other work. Then OpenClaw, then the family site. Then CryptoFlix, with its watchdog first, "or it would restart the app."
+
+Memory comes next, since everything above has stopped writing to it by then. Syncthing and Ollama go last, because they're the plumbing the others lean on.
+
+The freeze script can't see three things, so I close them by hand: a dev server I started manually, Photos (its library lives on the external drive), and any Terminal tab or Claude session sitting in a folder on that drive.
+
+## What Actually Happened
+
+Times below are Eastern, from the migration log and session transcripts.
+
+<PlanVersusRealityDiagram />
+
+The routine steps are in the table. The rest of this section covers the parts that didn't go to plan.
+
+| Time | Step |
+|---|---|
+| 21:02 | I armed the scripts |
+| 21:04 | `mini-operator` parked all 21 job files |
+| about 21:12 | Migration Assistant started |
+| 23:47 | `studio-captain` started on the Studio, checks passed |
+| 23:57 | Every sign-in done |
+| 00:30 | Studio re-armed after the script fixes |
+| 09:57 | Studio rebooted, all 21 services loaded |
+| 10:09 | Automated verify script passed 9 of 9 checks |
+| 10:14 | Mini checked for work that existed only there |
+| 10:16 | Two-week soak cancelled |
+
+### Delivery day, November 27
+
+The Studio showed up and I reviewed the guide against the live mini. That review added a "Start here: out of the box, with one display" section. One monitor cabled to both Macs, the keyboard and mouse following a USB receiver, five monitor switches in total, and a phone plus Screen Sharing to reach the other Mac.
+
+Step 0, the drift check, caught three scheduled jobs I'd added since October (two of my own jobs and the weekly MCP version check), taking the count from 18 to 21. Adding them to the shared list wasn't enough, though: the final start script had its own hard-coded loop and would have left them stopped after cutover. There's now a test that checks every service in the start order is started by a Studio cutover step.
+
+The bigger miss was Tailscale, which the plan had left out entirely. A Migration Assistant clone brings Tailscale across with the old Mac's identity key, so both Macs would claim to be the same machine on my private network. The fix: untick it in Migration Assistant, install it fresh at cutover, and quit (never log out of) any cloned copy. Logging out would also kill the key the mini still depends on.
+
+`mini-operator` then ran pre-flight and stopped to ask before the one delete.
+
+### Clone night
+
+Migration Assistant logs the user out of the mini while it copies, so that ended my session there.
+
+The plan said an hour. It took longer. Migration Assistant ran into networking issues getting the two Macs to talk to each other, and working through them meant restarting both the Mac mini and the Mac Studio several times. Once the two Macs were connected, the transfer itself took under an hour.
+
+On the Studio, the first checks passed: right user, 21 jobs parked, nothing running, no crontab, FileVault on, power settings fine.
+
+The toolchain check failed, and I overrode it on purpose. Homebrew on the Studio didn't match the mini's list, but only because newer versions were available. The Studio has to match the mini, so there'd be no upgrades during a migration. I ran the rest of the toolchain checks by hand. That covered the memory environment, Claude Code and the global npm packages. It also covered Ollama, whose embedding model had already come across, so there was no download.
+
+The inventory check found nothing the mini had that the Studio lacked. It did notice that Tailscale had come across in the clone anyway, not running. I removed it without logging out, and I skipped the one optional step.
+
+### Cutover, the same night
+
+The plan expected days in between. I went straight to cutover that same night, and I did several of my own steps by hand, out of order, before the data pull. That included stopping the mini's services, so the downtime had already started.
+
+At 00:19 I told `studio-captain` the address swap was done. It put the run on HOLD. There weren't any step markers for the earlier steps, and the data pull hadn't happened, which meant the Studio's memory database was still the clone-night copy, older than the mini's.
+
+<Warning title="Rollback can destroy newer data">
+`studio-captain` refused to use the rollback scripts in that state. Rollback step R2 pushes the Studio's data back over the mini's, and here the Studio's copy was the stale one. Running the "safe" undo would have overwritten the newer data. The lesson in my changelog: when owner steps get done by hand out of order, fix the scripts for the real state instead of using the rollbacks.
+</Warning>
+
+I chose to fix the scripts for the real state. Only one needed a change: the SSH setup step now targets the mini at its new parking address. Tests came first, and we watched them fail, then pass. A code review added four more hardening checks, and all the new tests passed. Because the scripts are fingerprinted, I had to re-arm the Studio before any real run.
+
+Then `mini-operator` refused to start the freeze. This is its message to `studio-captain`, verbatim:
+
+> HOLD needs owner: STEP 4.1 not run, because the cutover steps before it have not happened on the mini. The mini has no cutover-day step 0: its last step 0 ran 2026-11-27 20:53, before clone night. This session got no PING (step L), and the owner has not given the GO here. Step 4.1 starts the downtime, and its script checks only the host and the arm file. It does not check that those steps ran.
+
+The gap was in the freeze script, and a session on the other Mac caught it. Step 4.1's script checks the host and the arm file, and nothing about whether the earlier steps happened. So the table's "in order" guardrail didn't cover the freeze. On a night run by the book, nothing in that script would have stopped it from starting the downtime early. I confirmed directly in the mini session, and the freeze ran at 00:32: crontab already empty, 21 jobs disabled, Wi-Fi off, nothing loaded or listening.
+
+Then the Studio pulled the six server-data folders plus logs, and the memory database matched byte for byte on both Macs. The external drive, which I'd moved by hand earlier, checked out, and so did the address swap and DNS. The memory proxy's log has the mini's last request at midnight and the Studio's first at 00:48, so shared memory was down for under 48 minutes.
+
+I started the remaining services by hand, so there aren't any step markers or log lines for those steps.
+
+The automated verify script passed on the morning after the reboot. It checked services loaded, the expected listeners, the server address, DNS, CryptoFlix, Syncthing keeping its identity, the memory health checks, power settings and a quiet mini. The manual checks were mine. `studio-captain` also looked at the Gmail agent's 08:08 run: it reached Gmail with no sign-in error, so the move didn't break its login.
+
+Tailscale wasn't finished yet, since it had stopped after the reboot. By the evening of November 28 the Studio shows online on my tailnet.
+
+Before any erase, I checked the mini for work that existed only there. Two transcripts and two session-archive files got copied across, and nothing else was missing. Then I cancelled the two-week soak. The mini will be reset and sold.
+
+Later that day I retired the mini's old network reservation. My own UniFi MCP (an MCP server for my home network gear) gained tools for fixed-IP reservations in a release on November 28, and I used them live for this.
+
+## What the Plan Missed
+
+### A service on a third machine
+
+The Pi-hole dashboard was never in the plan, because it ran on the MacBook Pro, not the mini. After the move I noticed it was gone, and I moved it to the Studio the same day. My inventory had only looked at the two Macs in the move, and a migration isn't done until you've looked at every machine in the house. Mine had a Pi-hole dashboard on a third one.
+
+### Sync deletions that stick
+
+Four small heartbeat files from the MacBook Pro were deleted on the Studio during the move, in a folder the Studio only receives. Syncthing recorded them as deliberate local deletions and never pulled them again. The MacBook showed its sync stuck short of 100% with no error. Reverting that folder brought the files back within seconds.
+
+<Info title="Receive-only folders remember deletions">
+A Syncthing receive-only folder keeps a local-deletion count. After a bulk copy into one, the changed-file count can look fine while the deletion count quietly records every file you removed on that side.
+</Info>
+
+## Lessons Learned
+
+Write and test the runbook while the hardware is on order, then re-check it the day it arrives: six weeks of drift gave me three new jobs and one missing app. And keep one owner per step with a session that's willing to type HOLD, because that's what held the freeze until I'd confirmed it myself.
+
+## What's Next
+
+The mini is next in line for a reset and a sale. As of today it's still sitting there, un-erased.
