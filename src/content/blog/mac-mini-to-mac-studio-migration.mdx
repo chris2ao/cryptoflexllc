@@ -1,18 +1,32 @@
 ---
-title: "Outgrowing the Mac Mini: Moving My Home AI Server to a Mac Studio"
-date: "2026-11-28"
-description: "A Mac mini that ran out of memory, a Mac Studio on a 36-month lease, and a migration runbook written before the hardware arrived. What the plan said, and what actually happened over one long night."
+title: 'Outgrowing the Mac Mini: Moving My Home AI Server to a Mac Studio'
+date: '2026-12-13'
+description: >-
+  A Mac mini that ran out of memory, a Mac Studio on a 36-month lease, and a
+  migration runbook written before the hardware arrived. What the plan said, and
+  what actually happened over one long night.
 tags:
   - Home Lab
   - AI Agents
-author: "Chris Johnson"
-readingTime: "22 min read"
+author: Chris Johnson
+readingTime: 22 min read
 featured: false
 series: Home AI Lab
 seriesOrder: 1
 schemaType: Article
 coverImage: /blog/mac-mini-to-mac-studio-migration/infographic.jpg
-coverImageAlt: "Cover for the Mac mini to Mac Studio migration post, Home AI Lab series part 1. Left side: headline Forty gigabytes in a 24 GB box, a short deck, a red callout reading 143 GB written to the SSD as swap in nine and a half days, and a teal callout reading Same address about the Studio taking over the server's address. Center: a terminal block running vm_stat and sysctl vm.swapusage with the comment 40.5 GB asked, 24 GB owned, above a short capacity tank for the M4 Mac mini with 24 GB, where 40 GB of demand overflows the RAM limit line as 15.8 GB live memory, 17.2 GB compressed in amber and 7.5 GB swap in red. Right: a tall teal tank for the M5 Ultra Mac Studio with 96 GB running the same load, labeled 55 GB to spare and 42% full with no swap. A footer strip reads Cryptoflex LLC, From the Workshop."
+coverImageAlt: >-
+  Cover for the Mac mini to Mac Studio migration post, Home AI Lab series part
+  1. Left side: headline Forty gigabytes in a 24 GB box, a short deck, a red
+  callout reading 143 GB written to the SSD as swap in nine and a half days, and
+  a teal callout reading Same address about the Studio taking over the server's
+  address. Center: a terminal block running vm_stat and sysctl vm.swapusage with
+  the comment 40.5 GB asked, 24 GB owned, above a short capacity tank for the M4
+  Mac mini with 24 GB, where 40 GB of demand overflows the RAM limit line as
+  15.8 GB live memory, 17.2 GB compressed in amber and 7.5 GB swap in red.
+  Right: a tall teal tank for the M5 Ultra Mac Studio with 96 GB running the
+  same load, labeled 55 GB to spare and 42% full with no swap. A footer strip
+  reads Cryptoflex LLC, From the Workshop.
 ---
 
 My Mac mini wanted about 40 GB of memory and had 24. It made up the difference by compressing what it could and writing the rest to its SSD: 143 GB written to swap in nine and a half days. It was a great machine, and I'd outgrown it.
