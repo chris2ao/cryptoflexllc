@@ -1,0 +1,137 @@
+---
+title: "A Second Opinion Before Every Big Move: Fable as My Claude Code Advisor"
+date: "2026-12-13"
+description: "Claude Code's advisor tool lets a stronger model review the main model's work at key moments. Here is how I turned on Fable as my advisor, what it caught, and when it's worth the tokens."
+tags:
+  - AI Agents
+  - Claude Code
+author: "Chris Johnson"
+readingTime: "7 min read"
+featured: false
+series: Quick Tips
+seriesOrder: 5
+schemaType: HowTo
+coverImage: /blog/fable-advisor-claude-code/infographic.jpg
+coverImageAlt: "Dark editorial cover titled A second opinion before the big moves. A horizontal dotted timeline has three numbered amber nodes labeled before committing to an approach, mid-task while verifying, and before declaring it done. Each node drops an arrow to a Fable advises card: a cheaper test (suggested probing the gateway directly instead of a slow log scan), the check read one line (spotted a check reading 1 item of 21 that could pass with 20 unseen), and a bug not yet fired (a new file in a live skill would be reported for deletion). A terminal bar at the bottom shows the command /advisor fable. Chips read Quick Tips and Claude Code Advisor."
+---
+
+Claude Code is fast, and it's confident, which is a bad pairing right before a migration. I wanted someone to read over its shoulder at the moments that matter, and Claude Code's advisor tool lets Fable do exactly that. So far it has caught a check that looked at one job out of 21, and it talked Claude out of a long scan in favor of a two-minute probe.
+
+## What the Advisor Actually Does
+
+Who checks the model that does the checking? With the advisor tool, a second model does. Your main model consults a stronger one at key moments: before committing to an approach, when it is stuck on a recurring error, or before it declares a task complete. The advisor receives the full conversation, every tool call and result included. It sends back guidance, and Claude applies that guidance before continuing.
+
+You pick the advisor. Claude decides when to call it. In my setup the main model is Opus 5.5 and the advisor is Fable. The main model does the routine turns, and the stronger one weighs in at decision points.
+
+<AdvisorConsultLoopDiagram />
+
+<Info title="Not Brand New">
+The advisor has been in Claude Code since at least April 2026, when v2.1.117 gave it its experimental label, and it is still marked experimental. Fable has been on the `/advisor` list since at least v2.1.232 in August. The newer piece is Fable 5.2: since v2.1.321 in November it is Claude Code's default Fable model, and a Fable 5.2 advisor needs that version or later. My first advisor call was on November 22, and I'm on `2.1.346` as I write this.
+</Info>
+
+## Turning It On
+
+Three ways, in the order I would reach for them. First, run `/advisor` with no argument for a picker, or pass the model directly:
+
+```text
+/advisor fable
+```
+
+That confirms with `Advisor set to` and the model name. It saves to `advisorModel` in your user settings, so it persists across sessions.
+
+Second, set it in the settings file yourself. Mine has this line:
+
+```json
+{
+  "advisorModel": "fable"
+}
+```
+
+Third, for a single session, use the `--advisor` flag (`claude --advisor opus`). It isn't listed in `claude --help`, so you'd never find it by browsing. Once a session starts, Claude Code shows `Advisor Tool (experimental) is on and may use more tokens · /advisor`.
+
+<AdvisorEnablePathDiagram />
+
+<Warning title="Fable Needs Consent First">
+On some plans Fable usage bills to usage credits, and a Fable advisor bills the same way. Until you accept that, `/advisor fable` will not save Fable. The picker points you to `/model fable` instead. Run that, choose to continue on Fable, then select it as your advisor. If you use the `--advisor` flag instead, Claude Code exits at launch with an error when the consent is missing, or when your main model cannot use an advisor at all.
+</Warning>
+
+The pairing rule is that the advisor has to rank at or above the main model. An Opus 5 or Opus 5.5 main model can use Fable or Opus 5 or later.
+
+A Sonnet 5.5 main model can use Fable too. The docs describe that as Fable guidance at decision points without running Fable throughout. Subagents inherit the advisor and get the same pairing check against their own model.
+
+## What You'll See
+
+Claude calls the advisor on its own, and it tends to reach for it at three moments.
+
+<AdvisorTriggerTimelineDiagram />
+
+What does a call look like from your chair? While it runs, an `Advising` line shows the advisor's model name. When it finishes, you get one of three outcomes:
+
+- `Reviewed`: press `Ctrl+O` to read the guidance
+- `Declined`
+- `Unavailable`, with an error code
+
+Claude generally follows what comes back, but it adapts if its own evidence contradicts a specific claim.
+
+<Tip title="You Can Ask for It">
+Timing is model-driven, but you can nudge it with a line like `consult the advisor before you continue`. The docs are clear there is no setting to cap or force advisor calls, so a prompt is the only lever.
+</Tip>
+
+## Where It Earned Its Keep
+
+I counted by scanning every local Claude Code transcript for advisor results: 118 consultations since the first one on 2026-11-22. The first rough count said 127 to 134 because it hadn't been deduplicated by tool-use id. The advisor's own text is redacted in those transcripts, so everything below is Claude's account of what it flagged, not a quote from the advisor.
+
+### The Check That Only Read One Line
+
+I was [moving my home AI server from the old Mac mini to the new Mac Studio](/blog/mac-mini-to-mac-studio-migration). Before going further, Claude needed to confirm the mini was really frozen, which meant checking which of the 21 planned background jobs were still loaded on it.
+
+Its words afterward: "The advisor pointed out that my first check of which jobs are loaded on the mini was broken: it read only one label. I'm redoing it."
+
+A check that looks at 1 item out of 21 can report all clear while the other 20 are still running. That is the trap. Nothing errors, nothing looks wrong, and the migration could have kept moving on a false green. The redo found no jobs loaded, no crontab, nothing listening on the planned ports, and Wi-Fi off. Then the cutover continued.
+
+A separate code-review subagent launched a few minutes later and found four hardening items in the migration scripts. Those came from the code review, not the advisor.
+
+### The Bug That Hadn't Fired Yet
+
+Claude fixed my config sync survey script and, before calling it done, asked the advisor to check the fix and the open ends. It caught one real bug: a new file added to a skill that's still live would have been reported for deletion if any archive held an old copy of that skill.
+
+Nothing in that day's data triggered it. Claude fixed it in a second commit with its own test. The advisor also flagged a two-runs problem on machines still running the old script.
+
+### Paste Hazards
+
+Claude built a step-by-step rollout guide where every step has a Copy button, and the advisor found real paste hazards in those blocks. Commands I paste into a terminal need to run as written, and I'd much rather a reviewer find the problem than my shell.
+
+### A Two-Minute Probe
+
+I was checking a note that said UPnP on my home gateway wasn't working. Claude had a long read-only scan of the gateway's flow logs running in the background, and an earlier run had already hit the 590-second command timeout. It asked for a second opinion, and the advisor suggested a direct read-only probe of the gateway's UPnP and NAT-PMP services.
+
+Two minutes later: "The scan hasn't finished its first slice, and the probe has already answered the question, so I'm stopping it." UPnP was on but bound to an unused internet port, so it did nothing.
+
+That last one isn't a bug catch. It's the advisor picking a better test.
+
+## When It Pays Off, and When It Doesn't
+
+So when is a second opinion worth the tokens? The docs say the advisor fits long, multi-step tasks where most turns are routine but plan quality decides the outcome. Think large refactors, debugging sessions where an error keeps recurring, and work you want independently checked before it is called done. All four of my examples fit that shape.
+
+It adds less on short tasks where there is little to plan. It also adds less where every turn needs the strongest model. For that second case, switch the main model instead.
+
+| Approach | When the stronger model runs | How it starts |
+|---|---|---|
+| Advisor tool | At decision points mid-task | Claude calls it when it needs guidance |
+| `opusplan` | During plan mode, then Sonnet executes | You enter plan mode |
+| Subagent with `model` set | The whole delegated subtask | Claude delegates, or you invoke it |
+| `/model` | From the next request onward | You switch models |
+
+<Info title="What It Costs">
+Each call consumes tokens at the advisor model's rates on top of the main model's usage, and it shows up in `/usage`. Toggling `/advisor` mid-session doesn't invalidate the main model's prompt cache. The advisor does re-read the full transcript on every call, with no reuse between calls. Pairing a faster main model with a stronger advisor typically costs less than running the stronger model throughout.
+</Info>
+
+<Warning title="Where It Won't Work">
+It needs the Anthropic API, Claude Platform on AWS, or Claude Models on Google Cloud (Anthropic managed). It does not work on Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry. Outside the two managed cloud platforms, it also depends on a feature flag fetched from Anthropic, so a variable like `DISABLE_TELEMETRY` means no advisor. To turn it off, use `/advisor off` or set `CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1`. The full reference is in the [Claude Code advisor docs](https://code.claude.com/docs/en/advisor).
+</Warning>
+
+## It Checked This Post Too
+
+Before I wrote any of this, Claude ran its notes past the advisor. It flagged that the headline count wasn't deduplicated, and that the migration story risked crediting the advisor with findings that came from the separate code-review subagent. It also flagged my claim that the advisor was new in the latest update, since the changelog shows it has been maturing for a while. Then, after the draft was done, it caught that my softer "recently added" wording still leaned on a changelog line I had never dated. That line turned out to be four months old.
+
+I'm genuinely excited about this one. Three weeks in, it has been really valuable: it reads over Claude's shoulder at exactly the moments I care about most, and it leaves the routine turns alone.

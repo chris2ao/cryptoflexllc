@@ -299,3 +299,8 @@ export {
   HermesResearchPipelineDiagram,
   HermesClueVerdictDiagram,
 } from "./diagrams-hermes-deployment-part-1-research-that-changed-the-plan";
+export {
+  AdvisorConsultLoopDiagram,
+  AdvisorTriggerTimelineDiagram,
+  AdvisorEnablePathDiagram,
+} from "./diagrams-fable-advisor-claude-code";
