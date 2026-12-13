@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-13 - Backlog Post on Hermes Deployment Part 1, Pipeline Caption Checks
+
+### What changed
+- **Wrote** the backlog draft "Hermes Deployment Part 1: Three Agents, an Uncensored Local Qwen4, and the Research That Changed the Plan" with nine animated diagrams and a new cover (b794c19, CLAUD-1114)
+- **Fixed** cover captions and diagram labels after a fact check against source.md
+- **Restated** Dave's must-stay memory as a 29 to 31 GiB estimate in the HermesHQ plan, the D19 decision, the research note and the rollout guide (CLAUD-1072)
+
+### What was learned
+- Blog-pipeline cover captions and diagram labels can overclaim; check them against source.md before approval (for example "4-bit fell apart" came from a 32-task sample, and a "project manager holds the merge gate" label was wrong because the gate is root-owned)
+- In cover HTML, use a non-breaking hyphen (U+2011) to keep "4-bit" together; a white-space:nowrap span broke the layout
+
 ## 2026-11-15 - Backlog Post on Third Conflict 2.0 and Cann-Cann 3.0, Blog Pipeline Fixes
 
 ### What changed
