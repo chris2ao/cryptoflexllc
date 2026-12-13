@@ -284,3 +284,18 @@ export {
   AddressSwapFramesDiagram,
   PlanVersusRealityDiagram,
 } from "./diagrams-mac-mini-to-mac-studio-migration-runbook";
+export {
+  HermesTeamMergeGateDiagram,
+  HermesContainmentLayersDiagram,
+  HermesPhaseRoadmapDiagram,
+} from "./diagrams-hermes-deployment-part-1-research-that-changed-the-plan-design";
+export {
+  HermesQwen4AnatomyDiagram,
+  HermesMemoryEstimateDiagram,
+  HermesBakeOffDiagram,
+} from "./diagrams-hermes-deployment-part-1-research-that-changed-the-plan-model";
+export {
+  HermesPivotTimelineDiagram,
+  HermesResearchPipelineDiagram,
+  HermesClueVerdictDiagram,
+} from "./diagrams-hermes-deployment-part-1-research-that-changed-the-plan";
