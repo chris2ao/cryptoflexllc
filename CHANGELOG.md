@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-13 - Fable Advisor Post, CI Fix, Dependency Sweep, Mermaid Removed
+
+### What changed
+- **Published** the blog post "A Second Opinion Before Every Big Move: Fable as My Claude Code Advisor" (d886c27)
+- **Moved** the motion diagram helpers out of `diagrams-*.tsx` files; CI had been red since 2026-11-28 because `mobile-diagram-scroll.test.tsx` treats every export of a diagrams-*.tsx file as a diagram (ac92da4, CLAUD-1124)
+- **Applied** non-breaking npm audit fixes, 24 to 13 findings (34c59f7, CLAUD-516)
+- **Upgraded** nodemailer to 10.6.7, mermaid, shadcn to 4.24.1 and vitest to 4.1.12, removed @types/nodemailer, and pinned postcss-selector-parser to 6.1.6 with an npm override under @tailwindcss/typography; npm audit reports 0 (0142cb9, CLAUD-516)
+- **Replaced** the Mermaid diagrams with editorial SVG components (LogLakeCompilerFlowDiagram, PersonaWaveDispatchDiagram, PollRunMismatchDiagram, PlanDocHubDiagram, ThreeIntegrationLayersDiagram) and removed mermaid, the MermaidDiagram component, its registrations and the mermaid branch in code-block.tsx (418ce14, CLAUD-1126)
+- **Added** a shared helper module `src/components/mdx/diagram-group.tsx` with GroupBox, Funnel and orthoPath
+
+### What was learned
+- Mermaid 12 broke 5 live diagrams on the deployed site only; the same config rendered in a scratch page and a Vite bundle, and the root cause was not isolated. Diagrams are now editorial SVG only
+- Verify library upgrades in the real `npm run build` plus `next start`, or on the live site, not in a stand-in bundler
+- Turbopack bundles nodemailer into the server chunk; nodemailer 10 was checked in the production bundle with a local SMTP sink (250 OK), and real Gmail auth first runs at the weekly digest cron on 2026-12-14 14:00 UTC
+- The CI audit step uses `continue-on-error: true`, so audit findings never fail CI
+
 ## 2026-12-13 - Backlog Post on Hermes Deployment Part 1, Pipeline Caption Checks
 
 ### What changed
