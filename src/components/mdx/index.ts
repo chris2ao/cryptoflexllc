@@ -314,3 +314,9 @@ export {
   PlanDocHubDiagram,
   ThreeIntegrationLayersDiagram,
 } from "./diagrams-home-network-mission-control-dashboard-phase-3";
+export {
+  MissingLineTimelineDiagram,
+  ChartLostInMdxDiagram,
+  AuditFunnelDiagram,
+  SignalLanesDiagram,
+} from "./diagrams-care-and-feeding-auditing-my-vibecoded-blog";

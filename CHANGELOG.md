@@ -13,7 +13,7 @@ All notable changes to this project are documented here.
 - **Added** a shared helper module `src/components/mdx/diagram-group.tsx` with GroupBox, Funnel and orthoPath
 
 ### What was learned
-- Mermaid 12 broke 5 live diagrams on the deployed site only; the same config rendered in a scratch page and a Vite bundle, and the root cause was not isolated. Diagrams are now editorial SVG only
+- The 5 Mermaid diagrams were already broken before any upgrade (measured from 2026-11-26, the oldest retained deployment): next-mdx-remote 6 defaults to `blockJS: true`, which strips JSX expression props such as `chart={...}`, after eccb247 (2026-02-13) removed the `blockJS: false` that 5507ad8 had set. This was first blamed on Mermaid 12 and corrected on 2026-12-14; the scratch-page and Vite tests passed because they skipped MDX. Diagrams are now editorial SVG only
 - Verify library upgrades in the real `npm run build` plus `next start`, or on the live site, not in a stand-in bundler
 - Turbopack bundles nodemailer into the server chunk; nodemailer 10 was checked in the production bundle with a local SMTP sink (250 OK), and real Gmail auth first runs at the weekly digest cron on 2026-12-14 14:00 UTC
 - The CI audit step uses `continue-on-error: true`, so audit findings never fail CI

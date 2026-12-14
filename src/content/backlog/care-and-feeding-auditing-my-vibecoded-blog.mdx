@@ -1,0 +1,245 @@
+---
+title: "Care and Feeding: The Audit That Found a February Cleanup Had Broken My Diagrams"
+date: "2026-12-14T09:00:00"
+description: "A routine audit of this blog turned up five diagrams that had been showing red error boxes behind green builds. The cause was one line deleted three hours after a February security patch, and my first diagnosis was wrong."
+tags:
+  - Security
+  - Web Development
+author: "Chris Johnson"
+readingTime: "15 min read"
+featured: false
+series: Security Engineering
+seriesOrder: 15
+schemaType: TechArticle
+coverImage: /blog/care-and-feeding-auditing-my-vibecoded-blog/infographic.jpg
+coverImageAlt: "Cover titled The upgrade didn't break it. Top row: four deployment cards for the phase 3 post's first diagram, c9215ec (2026-11-26, the oldest Vercel keeps, error on all three posts: 2, 2 and 1), ac92da4 (before any dependency change, reading 'replace'), 34c59f7 (after npm audit fix, 2 on the phase 3 post) and 0142cb9 (after the upgrade, reading 'length'), each showing a red Diagram render error box, with Mermaid 11.17.2 on the first three and 12.4.1 on the last. Bottom row: the real cause on February 13, a green commit 5507ad8 adding blockJS: false, three hours later a red struck-through commit eccb247 deleting it as cleanup, since false is the default anyway, though the default is true."
+---
+
+For at least 17 days, five diagrams on my blog showed a red error box while every deploy stayed green. I only saw them because Claude Code loaded the live pages after a dependency upgrade, and our first explanation for them was wrong.
+
+A month ago I wrote that [deploying an app isn't the end of the project](/blog/deploy-is-not-done-maintaining-a-vibecoded-app), and that when you vibecode your own software you're the vendor now. That post ended with this site refusing to build until the Next.js bump. When I sketched this follow-up, the plan was to say Mermaid went away because of its vulnerabilities and a failing CI. Neither is why.
+
+## The Build Had Been Red for Fifteen Days
+
+It started while I was publishing a different post. Claude Code checked CI and reported this:
+
+> "The `ci` check has failed on every `main` commit since the Mac Mini backlog draft on November 28 (`4a4160b`). Vercel still deploys on red, which is why nobody noticed."
+
+GitHub Actions runs a chain of steps on every push: install, a frontmatter check, a secrets scan, type check, lint, tests, build. Vercel doesn't wait for any of it. It deploys the commit whether the chain passes or not. I'd been shipping through a red light for two weeks and the site looked fine.
+
+The failing test checks that every diagram renders as an SVG at a width that fits on a phone. It treats every export from a `diagrams-*.tsx` file as a diagram. Two of those files held nothing but shared animation helpers (`MotionStyle`, `litFrames`, `Pulse` and a dozen more), and the test flagged all 15 of them for not being diagrams.
+
+The fix was a rename. Claude moved the helpers into files with the singular `diagram-` prefix, updated the imports and pushed, and CI went green (commit [`ac92da4`](https://github.com/chris2ao/cryptoflexllc/commit/ac92da4)). No component code changed.
+
+<SignalLanesDiagram />
+
+<Warning title="Vercel Deploys on Red">
+A green site and a green pipeline are two separate facts. Here Vercel built from `main` regardless of the GitHub check, and the `npm audit` step is set to `continue-on-error: true`, so audit findings can't fail CI either. If you want a red check to stop a deploy, you have to wire that up yourself.
+</Warning>
+
+The break itself was unrelated to the diagrams' root cause. It was the first sign that my safety net had a hole, and it's the failing CI I'd planned to blame on Mermaid.
+
+## Twenty-Four Findings, None of Them Exploitable
+
+Next I asked for `npm audit fix` without `--force`. That only moves packages inside the version ranges `package.json` already allows, so the change lands in the lockfile and nowhere else (commit [`34c59f7`](https://github.com/chris2ao/cryptoflexllc/commit/34c59f7)).
+
+```text
+24 vulnerabilities (1 critical, 5 high, 16 moderate, 2 low)
+```
+
+became
+
+```text
+13 vulnerabilities (2 low, 8 moderate, 3 high)
+```
+
+The critical one was `cross-spawn` (argument injection on Windows). The highs included `dompurify` (a `SAFE_FOR_TEMPLATES` bypass) and `systeminformation` (path traversal). Everything that moved stayed inside the semver ranges `package.json` already allowed, including `hono`, `@hono/node-server` and `typescript-eslint` with its nested `minimatch`. What remained needed major-version upgrades.
+
+<AuditFunnelDiagram />
+
+Then I asked: "Is there vulnerabilities I need to fix on the site still?" Claude's answer opened like this:
+
+> "No. None of the 13 remaining vulnerabilities can be exploited on the live site, based on how the code uses each package. One is worth scheduling anyway: nodemailer."
+
+The reasoning was specific to my code. The site sends mail from two places, the subscribe confirmation and the weekly digest. The only outside input is the subscriber's email address, and the subscribe route validates it with zod before anything is stored or sent. Claude tested that validator: it rejects the quotes, semicolons, commas, angle brackets and parentheses the address-parsing bugs depend on. Mermaid and KaTeX only render diagrams I write myself. The typography plugin runs at build time on my own CSS. The shadcn CLI and vitest run on my machine and in CI, never on the site.
+
+So why upgrade nodemailer at all? Because "can't be exploited today" depends on a future feature, like a contact form or a reply-to field, never passing unchecked input into a mail header.
+
+<Security title="What the Triage Rests On">
+Claude was upfront about the limits: the triage came from reading the code, not from a penetration test, and `npm audit` only knows published advisories, which can lag behind real fixes. A clean audit wouldn't prove everything is patched.
+</Security>
+
+## "I Want to One Shot It"
+
+I could have stopped there, since nothing was exploitable. Instead I told Claude I wanted to one shot it: plan for all of the remaining vulnerabilities and do the upgrade now. It wrote a plan, I approved it, and it shipped as a single commit ([`0142cb9`](https://github.com/chris2ao/cryptoflexllc/commit/0142cb9)).
+
+| Package | From | To | Why |
+|---|---|---|---|
+| nodemailer | 8.0.11 | 10.6.7 | One high and 14 lower advisories (address parser, raw-message file access, DKIM, SMTP parsing). 10.x needs Node 20+ and ships its own types, so `@types/nodemailer` went away |
+| mermaid | 11.17.2 | 12.4.1 | KaTeX prototype pollution (low) |
+| shadcn (dev CLI) | 3.8.5 | 4.24.1 | Nested zod 3, ts-morph and minimatch advisories |
+| vitest and coverage | 4.1.11 | 4.1.12 | Mocker advisories |
+| postcss-selector-parser (under typography) | 6.0.10 | 6.1.6 via npm `overrides` | The latest typography release pins 6.0.10 exactly. npm's suggested fix was a downgrade to an old typography, so the override went in instead |
+
+After it, `npm audit` and `npm audit --omit=dev` both reported `found 0 vulnerabilities`.
+
+Turbopack bundles nodemailer straight into the server route chunk, because it isn't on Next.js's list of server-external packages. A plain Node test would exercise the library from `node_modules`, not the code that actually runs in production. So Claude added a temporary route, ran `next start`, and sent a full message to a local SMTP sink on `127.0.0.1:2525`.
+
+The sink accepted `reader@example.com` and answered `250 OK`. The `secure: true` path reached the TLS layer and failed with `ESOCKET` "wrong version number" against the plain-text sink, which is the right failure: it proves the TLS code loads. The temporary route was deleted before the commit.
+
+What it couldn't prove was real Gmail authentication, since there's no SMTP password in the local environment. The first real send would be the Monday weekly digest.
+
+## Then I Loaded the Live Pages
+
+CI was green and the deploy went out. After it landed, Claude loaded the live posts in headless Chrome instead of trusting the build. Every Mermaid diagram on three posts looked like this:
+
+```text
+Diagram render error
+Cannot read properties of undefined (reading 'length')
+```
+
+Those were all five charts across three posts in my Home Network Mission Control series: the log lake panel post (one chart), phase 1.1 (two) and phase 3 (two).
+
+This is where Claude Code and I made the wrong call. Before pushing, it had tested the same Mermaid 12 config in a scratch HTML page and in a Vite bundle, and all five charts rendered in both. The upgrade looked like the only thing that had changed. So it blamed Mermaid 12 as bundled in the deployed site, and I believed it.
+
+I asked whether we could just get rid of Mermaid and replace the charts with the custom SVG diagrams the site already uses, and for a background agent to rebuild all five as editorial SVG while the main session removed the dependency, so the whole thing would land in one change.
+
+That worked. The agent rebuilt each chart as a server-rendered component, keeping every node label, subgraph name and edge from the Mermaid source word for word (one label wrapped onto two lines, nothing else).
+
+| Post | New component |
+|---|---|
+| Log lake panel | `LogLakeCompilerFlowDiagram` |
+| Phase 1.1 | `PersonaWaveDispatchDiagram`, `PollRunMismatchDiagram` |
+| Phase 3 | `PlanDocHubDiagram`, `ThreeIntegrationLayersDiagram` |
+
+The shared pieces (`GroupBox`, `Funnel`, `orthoPath`) went into a `diagram-group.tsx` helper file, so `diagrams-*.tsx` files still only export diagrams, the rule that phone-width test enforces. The `MermaidDiagram` component, its registrations, the Mermaid branch in the code block renderer and the npm dependency with everything it dragged in (837 lines out of `package-lock.json`) all went. `npm audit` stayed at 0. Commit [`418ce14`](https://github.com/chris2ao/cryptoflexllc/commit/418ce14) passed every CI step, and a second headless Chrome pass on the live site found all five new diagrams and zero error strings.
+
+![Top: the red Diagram render error box from deployment 0142cb9 with Mermaid 12.4.1. Bottom: the same slot on the live site today, rebuilt as an editorial SVG diagram titled The plan doc as the hub, with its caption. Shows the fix replacing the broken chart.](/blog/care-and-feeding-auditing-my-vibecoded-blog/broken-chart-slot-then-and-now.webp)
+
+The commit message says the Mermaid 12 upgrade caused the failure. That's what we believed at the time, and it's wrong.
+
+## The Screenshots That Overturned It
+
+I wanted a real "before" screenshot for this post. A working Mermaid chart from the live site doesn't exist to screenshot, but the broken one does, if you can get at an old deployment.
+
+Vercel keeps old production deployments at their own URLs, behind a login. I made temporary 23-hour share links to my own deployments and screenshotted the phase 3 post on each one. Here's what the first diagram showed:
+
+| Deployment | When | Mermaid | What the diagram showed |
+|---|---|---|---|
+| `0142cb9` | After the upgrade | 12.4.1 | `Cannot read properties of undefined (reading 'length')` |
+| `34c59f7` | After `npm audit fix` | 11.17.2 | Diagram render error, 2 on the phase 3 post |
+| `ac92da4` | Before any dependency change that day | 11.17.2 | `Cannot read properties of undefined (reading 'replace')` |
+| `c9215ec` | 2026-11-26, the oldest Vercel still keeps | 11.17.2 | Diagram render error on all three posts: 2, 2 and 1 |
+
+I'd been looking for a before-and-after pair, and the "before" was already broken. The Mermaid 12 upgrade didn't break anything. It only changed the error message from `'replace'` to `'length'`. The `dompurify` bump wasn't the cause either, since `ac92da4` predates it and was already failing.
+
+So the diagrams have been broken since at least November 26, which is the oldest deployment I can check. That's a measured fact. Everything older is inference, covered below.
+
+The first diagram on the phase 3 post fails the same way on both sides of the upgrade: a red box, the same heading, and a different second line.
+
+![Two stacked screenshots of the same diagram slot showing a red Diagram render error box. On deployment ac92da4 with Mermaid 11.17.2, before any dependency change, the message reads reading 'replace'. On deployment 0142cb9 with Mermaid 12.4.1, after the upgrade, it reads reading 'length'. The failure predates the upgrade and only the message changed.](/blog/care-and-feeding-auditing-my-vibecoded-blog/same-failure-different-message.png)
+
+Before Claude wrote anything down, it ran the advisor tool, a stronger reviewer model that sees the whole session. The advisor agreed the evidence overturned the story, but it wouldn't let Claude state it yet. It required three more checks: all five charts rather than just phase 3, the oldest retained deployment, and wording that says "since at least Nov 26" with May labeled as inference. Those checks are what the table above reports.
+
+<Tip title="Old Deployments Are Evidence">
+If your host keeps previous deployments, they're a time machine for exactly this kind of question. You can bisect "when did this break" without a local checkout, a rebuild or a guess. Here the oldest kept deployment was November 26, and that was enough to kill a diagnosis already acted on.
+</Tip>
+
+## Where the Chart Went
+
+If Mermaid wasn't the problem, what was? Both error messages, `reading 'replace'` and `reading 'length'`, mean the same thing: Mermaid was handed `undefined` where it expected chart text. The posts passed each chart as a JSX expression prop:
+
+```mdx
+<MermaidDiagram chart={`flowchart LR
+  subgraph phase2["Phase 2 ends"]
+  ...
+```
+
+How does a prop go missing between an MDX file and the component? Claude compiled a one-line snippet with the site's installed `next-mdx-remote` 6.0.0, with and without a `blockJS` option. The output, verbatim:
+
+```text
+{} | chart text present: false | chart prop present: false
+{"blockJS":false} | chart text present: true | chart prop present: true
+```
+
+With default options, the chart prop is gone. With `blockJS` set to `false`, it survives. A second probe made it worse. Claude compiled this:
+
+```mdx
+<X num={5} str={"hello-literal"} tpl={`tpl-literal`} arr={["arr-literal"]} obj={{k:"obj-literal"}} plain="plain-literal" />
+```
+
+Every expression prop was stripped: the number, the braced string, the template literal, the array and the object. Only `plain="plain-literal"` came through. That's why the error was `undefined` rather than something about the chart's syntax. The component never saw any chart at all.
+
+So what does the library say the default is? Its own type docs (`node_modules/next-mdx-remote/dist/types.d.ts`) are plain about it:
+
+> "Block JavaScript expressions in MDX. When true, patterns like {variable} or {func()} will be removed while preserving JSX components and standard Markdown. Defaults to true"
+
+The site uses the RSC `MDXRemote`, which calls the same `serialize` function, so the same default applies.
+
+<ChartLostInMdxDiagram />
+
+<Info title="What blockJS Does">
+The default is true, and it strips braced props from your own components, not just stray `{variable}` text. Plain string props like `prop="text"` aren't affected.
+</Info>
+
+This also explains why the stand-in tests passed. The scratch HTML page and the Vite bundle both handed the chart text straight to Mermaid. They never went through MDX, which is exactly where the text was lost. They tested Mermaid, and the thing that was broken wasn't Mermaid.
+
+## A Three-Hour Gap in February
+
+That left the question of how the posts got into a state where expression props were stripped. The git history answers it.
+
+On February 12, 2026, an advisory was published for `next-mdx-remote`: [GHSA-g4xw-jxrg-5f6m](https://github.com/advisories/GHSA-g4xw-jxrg-5f6m), CVE-2026-0969, "next-mdx-remote affected by arbitrary code execution in React server-side rendering of untrusted MDX content." It's rated high (CVSS 3.1 `AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H`, CWE-94), affects `>= 4.3.0, < 6.0.0`, and is fixed in [6.0.0](https://github.com/hashicorp/next-mdx-remote/releases/tag/v6.0.0). Vercel also announced that new deployments containing a vulnerable version would automatically fail to deploy.
+
+That's the same kind of guardrail as the Next.js build failure in the earlier post, and it did its job. My Vercel build was failing, so on February 13 at 03:22 UTC I upgraded to 6.0.0 (commit [`5507ad8`](https://github.com/chris2ao/cryptoflexllc/commit/5507ad8)). Its message:
+
+> "Vercel build was failing because next-mdx-remote v5.0.0 has a critical security vulnerability. Updated to v6.0.0 and set blockJS: false for trusted developer-authored MDX content while keeping blockDangerousJS protection enabled."
+
+The diff added `blockJS: false,` to the `MDXRemote` options in `src/app/blog/[slug]/page.tsx`. That was correct. I write every post on this site, so the MDX is trusted, and I need expression props to keep working.
+
+About three hours later (06:16 UTC), commit [`eccb247`](https://github.com/chris2ao/cryptoflexllc/commit/eccb247) landed. It was a blog post commit that also said it fixed "a pre-existing blockJS type error in the MDX renderer that was breaking builds," and it removed the deprecated property "since false is the default anyway."
+
+The diff deleted the `blockJS: false,` line. The commit was co-authored by an AI assistant (Claude Opus 4.6), and it's on my repo, so it's mine.
+
+The claim was wrong. The default is true. From that commit on, every `prop={...}` in every post was silently stripped.
+
+<Stop title="Read the Default">
+A cleanup commit removed a security patch's own setting on the strength of one assumption about a default, and nobody checked it. The assumption was false, and the type docs say so in plain words.
+</Stop>
+
+No commit since has set `blockJS`. `git log -S blockJS` returns only those two commits. At the publish commits of the three affected posts ([`3a6df98`](https://github.com/chris2ao/cryptoflexllc/commit/3a6df98) on May 3, [`9409959`](https://github.com/chris2ao/cryptoflexllc/commit/9409959) on May 7 and [`48a84ac`](https://github.com/chris2ao/cryptoflexllc/commit/48a84ac) on May 29), `page.tsx` has no `blockJS` setting and the lockfile has `next-mdx-remote` 6.0.0.
+
+| Claim | Status |
+|---|---|
+| All five diagrams showed an error on the Nov 26 deployment, on `ac92da4`, on `34c59f7` and on `0142cb9` | Measured |
+| The diagrams never rendered in production, from the day each post went up in May | Inferred from git, probably true |
+
+No May deployment survives to screenshot, so it can't be called a fact. What I can say is that git agrees with the story at every one of those publish commits. Probably about seven months is my best guess. Seventeen days is what I have a screenshot of.
+
+The security patch was the right call, and the setting it came with was the right setting. The bug was a tidy-up three hours later, aimed at a type error, that deleted the one line making the patch compatible with my own posts.
+
+<MissingLineTimelineDiagram />
+
+## What the Audit Changed
+
+Removing Mermaid was decided on a wrong diagnosis. The result still stands: the five diagrams render now as server-rendered SVG, Mermaid's whole dependency tree is gone, and `npm audit` reads 0.
+
+The site still runs MDX with the default `blockJS: true`, which is the safer setting. The new diagrams take no props, so nothing in them needs a JavaScript expression, and nothing in them can vanish the way the charts did. After the Mermaid removal, a scan of every post and backlog draft found zero JSX expression props left in MDX, outside code samples. Every `chart={...}` you've seen here sits inside a fenced code block, since a live one would have repeated the bug this post is about.
+
+The three old posts got updated too. Their MDX now uses the new components, and no prose changed. The agent also added captions and chips to the diagrams.
+
+Claude told me twice on December 13 that the upgrade caused the breakage. On December 14 it said that was wrong, and showed the evidence.
+
+## Still Open
+
+A few things are not done, so here they are.
+
+- The weekly digest (CLAUD-1130). The first real send on nodemailer 10 was the Monday December 14 cron at 14:00 UTC, through Gmail. That's the one path I couldn't prove locally, and I hadn't checked the result when I wrote this.
+- The cleanup cron (CLAUD-1132). While monitoring, Claude found `/api/cron/cleanup-page-views` throwing recurring database timeout errors in Vercel runtime errors since November 8. Unfixed.
+- The new diagram wording (CLAUD-1131). Unreviewed.
+- A guard against this exact bug (CLAUD-1140). A validation check that flags `prop={...}` in posts would stop an expression prop from silently vanishing again. It's filed, and it isn't built.
+
+## Care and Feeding
+
+The lesson no callout above carries is to treat your own diagnosis as a hypothesis. We had a plausible cause, a scratch test that passed and a commit message that said so, and screenshots of old deployments were better evidence than all three.
+
+The thing from this audit I haven't seen work yet is the Monday digest, the first real mail to leave the site on nodemailer 10.
