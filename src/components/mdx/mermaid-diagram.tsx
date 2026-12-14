@@ -19,6 +19,12 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
         const mermaid = (await import("mermaid")).default;
         mermaid.initialize({
           startOnLoad: false,
+          // Mermaid 12 defaults to the ELK layout, a new look, narrower label
+          // wrapping (120) and a 120px minimum node width. Pin the 11.x
+          // values so published diagrams keep their shape and size.
+          layout: "dagre",
+          look: "classic",
+          flowchart: { wrappingWidth: 200, minNodeWidth: 0 },
           theme: "dark",
           themeVariables: {
             darkMode: true,
