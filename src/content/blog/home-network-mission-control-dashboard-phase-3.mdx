@@ -227,39 +227,7 @@ PR #5 went green after those two fixes. Backend (3.12) pass at 1m49s. Frontend (
 The dashboard's CI matrix has four jobs: backend tests, frontend tests, E2E (Playwright), and fixture-drift. The fixture-drift job replays one-time recorded UniFi and Pi-hole responses and asserts against them; if the live API ever changes shape, that job is the canary. It runs on a schedule and on manual dispatch but not on PRs, so a "skipping" status on PR CI is correct. Phase 1 set this up so PRs don't get blocked on someone else's API changing.
 </Info>
 
-<MermaidDiagram chart={`flowchart LR
-  subgraph phase2["Phase 2 ends"]
-    A["Persona team produces<br/>18 findings, 5 same-session fixes"]
-  end
-  subgraph plandoc["Plan Doc"]
-    B["docs/plans/<br/>2026-04-26-cyber-<br/>redesign-followups.md<br/>20 deferred items,<br/>2 phased feature designs,<br/>slice menu A-F"]
-  end
-  subgraph codex["Codex Session"]
-    C["Reads doc, picks Slice E"]
-    D["Ships Phase 1.1, 1.2, 1.3<br/>37 files +1675 -118<br/>521 backend, 141 Vitest"]
-    E["Hits weekly plan limit<br/>writes session-wrap-up.md<br/>opens PR 5 (CI red)"]
-  end
-  subgraph claude["Claude Code Session"]
-    F["Reads doc + wrap-up + diff"]
-    G["Fixes ruff format,<br/>closes PII gap on<br/>domain endpoint"]
-    H["PR 5 green, merged<br/>522 backend, 141 Vitest, 15 PW"]
-    I["Same session, fresh branch<br/>sweeps 11 deferred items"]
-    J["PR 6 green, merged<br/>523 backend, 141 Vitest, 15 PW"]
-  end
-  K["Plan doc updated:<br/>items 1-7, 13-15, 17 marked DONE<br/>items 8, 20 stay gated"]
-  A --> B
-  B --> C
-  C --> D
-  D --> E
-  E --> F
-  B --> F
-  F --> G
-  G --> H
-  H --> I
-  I --> J
-  J --> K
-  K -. update .-> B
-`} />
+<PlanDocHubDiagram />
 
 The plan doc is the node every other arrow touches. That's not aesthetic. It's the actual data flow.
 
@@ -313,24 +281,7 @@ PR #6 went green. Backend (3.12) pass. Frontend (Node 20) pass. E2E pass. Fixtur
 
 The meta-thread of this phase is integration. Three distinct kinds, all in one Sunday.
 
-<MermaidDiagram chart={`flowchart TB
-  subgraph software["Software Integration"]
-    SA["Flat 5-col Query Log"] --> SB["Query Log row<br/>= entry point"]
-    SB --> SC["/clients/:mac<br/>full investigation"]
-    SB --> SD["/api/dns/domain/{etld1}<br/>per-domain drawer"]
-    SB --> SE["?ip filter<br/>same log, scoped"]
-  end
-  subgraph tool["AI-Tool Integration"]
-    TA["Plan doc (read-only)"] --> TB["Codex CLI<br/>$20 ChatGPT Plus"]
-    TA --> TC["Claude Code"]
-    TB --> TD["PR #5 (CI red)"]
-    TC --> TE["PR #5 (CI green)<br/>+ PR #6"]
-  end
-  subgraph process["Process Integration"]
-    PA["Phase 2: 18 findings,<br/>20 deferred items"] --> PB["Phase 3: same session<br/>ships Feature 1.1-1.3<br/>and 11 deferred items"]
-    PB --> PC["Plan doc updated:<br/>queue stays current"]
-  end
-`} />
+<ThreeIntegrationLayersDiagram />
 
 **Software integration.** The DNS Query Log was a flat five-column table at the start of Phase 3. By the end of PR #5 it's the entry point to a per-client investigation page (`/clients/:mac`), a per-domain drawer (`?domain=...`), and an IP filter scoped to the same log surface. The frontend stitches UniFi inventory, Pi-hole DNS query history, and persona-generated intelligence summaries into one investigation flow. Click a noisy row, get a full client profile. Click a domain in that profile, get a per-domain drawer with ranked clients. The dashboard finally feels like one tool instead of three windows. That's the operator-facing piece, and it's downstream of the plan doc's Feature 1 design.
 

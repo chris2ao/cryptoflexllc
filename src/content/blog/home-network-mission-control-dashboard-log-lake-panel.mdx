@@ -154,33 +154,7 @@ PII handling: the dashboard already has `pii_mode` as a query parameter pattern 
 
 The audit table is `alembic 0015` on the SQLite side. Every POST writes an audit row: who, when, what DSL, what compiled SQL, how many rows. Mode-A safe. Local SQLite. No external dependencies.
 
-<MermaidDiagram chart={`flowchart LR
-  subgraph fe["Frontend (LogLakePage)"]
-    UI["GUI builder<br/>(field, op, value)"]
-    DSL["Structured DSL<br/>(JSON body)"]
-  end
-  subgraph be["Backend query_compiler.py"]
-    AL["Identifier allowlist<br/>(fields, ops, value types)"]
-    AST["Validated AST"]
-    SQL["Parameterized<br/>ClickHouse SQL"]
-    DISP["SPL/KQL-style<br/>display string"]
-    CAP["30d window cap<br/>+ LIMIT clamp"]
-  end
-  subgraph ch["ClickHouse"]
-    FE["firewall_events MV<br/>(typed off raw_syslog)"]
-  end
-  subgraph al["SQLite audit"]
-    AUD["alembic 0015<br/>(who/when/DSL/SQL/rows)"]
-  end
-  UI --> DSL
-  DSL --> AL
-  AL --> AST
-  AST --> SQL
-  AST --> DISP
-  AST --> CAP
-  CAP --> FE
-  SQL --> AUD
-`} />
+<LogLakeCompilerFlowDiagram />
 
 One more wave-2 detail: the `claude_client` ClickHouse pool size went from 2 to 4. Two readonly connections were enough for the existing tabs, which queried sequentially. The new tab queries the ingestion endpoint, the fields endpoint, and the query endpoint concurrently from one page load. Two connections deadlocked the page on the first smoke. Four was empirically enough.
 

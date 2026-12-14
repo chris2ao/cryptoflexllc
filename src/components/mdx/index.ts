@@ -22,7 +22,6 @@ export {
   BeforeAfterArchitectureDiagram,
 } from "./diagrams-journey";
 export { CodePlayground } from "./code-playground";
-export { MermaidDiagram } from "./mermaid-diagram";
 export {
   MemoryLayersDiagram,
   KGEntityBreakdownDiagram,
@@ -304,3 +303,14 @@ export {
   AdvisorTriggerTimelineDiagram,
   AdvisorEnablePathDiagram,
 } from "./diagrams-fable-advisor-claude-code";
+export {
+  LogLakeCompilerFlowDiagram,
+} from "./diagrams-home-network-mission-control-dashboard-log-lake-panel";
+export {
+  PersonaWaveDispatchDiagram,
+  PollRunMismatchDiagram,
+} from "./diagrams-home-network-mission-control-dashboard-phase-1-1";
+export {
+  PlanDocHubDiagram,
+  ThreeIntegrationLayersDiagram,
+} from "./diagrams-home-network-mission-control-dashboard-phase-3";

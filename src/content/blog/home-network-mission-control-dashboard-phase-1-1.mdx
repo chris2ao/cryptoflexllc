@@ -88,48 +88,7 @@ A persona team reading static fixtures asks "is the design correct against this 
 
 The dispatch shape Phase 1.1 used was the same five-wave structure I've been refining since [Phase 2](/blog/home-network-mission-control-dashboard-phase-2): a Wave 0 probe against the live system, two backend waves in parallel, two frontend waves in parallel, two reviewer waves in parallel, and a Wave 4 prod smoke. The captain (me) integrates findings between waves and serializes the slice menu.
 
-<MermaidDiagram chart={`flowchart TB
-  subgraph w0["Wave 0 probe"]
-    P["Live UDM 9.x probe<br/>via UniFi MCP<br/>(found 3 wire-shape surprises)"]
-  end
-  subgraph w1["Wave 1: backend (parallel)"]
-    BN["Backend-Network<br/>(VLAN, PF, ZBF, topology)"]
-    BS["Backend-Security<br/>(port_forward_open,<br/>gravity_stale signals)"]
-  end
-  subgraph w2["Wave 2: frontend (parallel)"]
-    FU["Frontend-UX<br/>(stat strip, tables, cards)"]
-    FD["Frontend-D3-Viz<br/>(Sankey, topology graph)"]
-  end
-  subgraph w3["Wave 3: reviewers (parallel)"]
-    RN["Network admin reviewer"]
-    RC["Cyber IR analyst reviewer<br/>(caught C-1 ship-blocker:<br/>port_forward_open silently green)"]
-  end
-  subgraph w4["Wave 4: prod smoke"]
-    S["Restart-and-curl on live system<br/>(caught 2 follow-up bugs:<br/>poll-run-tag mismatch,<br/>SSID join field mismatch)"]
-  end
-  P --> BN
-  P --> BS
-  BN --> FU
-  BN --> FD
-  BS --> FU
-  BS --> FD
-  FU --> RN
-  FU --> RC
-  FD --> RN
-  FD --> RC
-  RN --> S
-  RC --> S
-  classDef wave0 fill:#1e293b,stroke:#0ea5e9,color:#e2e8f0;
-  classDef backend fill:#1e293b,stroke:#10b981,color:#e2e8f0;
-  classDef frontend fill:#1e293b,stroke:#a855f7,color:#e2e8f0;
-  classDef review fill:#1e293b,stroke:#f59e0b,color:#e2e8f0;
-  classDef smoke fill:#1e293b,stroke:#ef4444,color:#e2e8f0;
-  class P wave0;
-  class BN,BS backend;
-  class FU,FD frontend;
-  class RN,RC review;
-  class S smoke;
-`} />
+<PersonaWaveDispatchDiagram />
 
 Wave 0 produced three findings. Wave 1 produced clean backend slices because the wire-shape decisions were already made. Wave 2 produced two frontend slices, one for tables and stat panels, one for D3 visualizations, since those have totally different testing characteristics. Wave 3 produced eight pre-merge findings, one of them the CRITICAL ship-blocker I want to walk through because it's the bug that maps onto the two follow-up bugs the prod smoke caught.
 
@@ -153,27 +112,7 @@ Then I restarted the backend on the Mac mini and curled `/api/security/signals/l
 
 Same bug class as Wave 3. Different shape.
 
-<MermaidDiagram chart={`flowchart LR
-  subgraph poll["Polling layer"]
-    PF["poll_port_forwards job<br/>writes rows to port_forwards<br/>tagged with run_id = run_X"]
-    INV["poll_inventory job<br/>writes rows to clients, vlans<br/>tagged with run_id = run_Y"]
-  end
-  subgraph eval["Evaluator (port_forward_open)"]
-    Q["SELECT * FROM port_forwards<br/>WHERE poll_run_id =<br/>latest_completed_poll_run('poll_inventory')"]
-    R["= run_Y"]
-    Z["0 rows match<br/>(port_forwards rows are<br/>tagged run_X, not run_Y)"]
-    G["Falls through to<br/>'no exposed forwards = GREEN'"]
-  end
-  PF --> Q
-  INV --> Q
-  Q --> R
-  R --> Z
-  Z --> G
-  classDef bad fill:#1e293b,stroke:#ef4444,color:#fecaca;
-  classDef ok fill:#1e293b,stroke:#10b981,color:#bbf7d0;
-  class Q,R,Z,G bad;
-  class PF,INV ok;
-`} />
+<PollRunMismatchDiagram />
 
 The evaluator was querying `latest_completed_poll_run("poll_inventory")` to find the freshest snapshot, then filtering port_forwards on that run_id. But port_forwards rows aren't written by `poll_inventory`. They're written by `poll_port_forwards`, a separate scheduled job with its own run_id sequence. The WHERE clause matched zero rows on every evaluation, no matter how many open port forwards lived on my LAN. The evaluator's "no rows = green" branch fired every time.
 

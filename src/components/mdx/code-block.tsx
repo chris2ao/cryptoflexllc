@@ -9,7 +9,6 @@ import {
   type ReactNode,
 } from "react";
 import { sendGAEvent } from "@next/third-parties/google";
-import { MermaidDiagram } from "./mermaid-diagram";
 
 interface CodeBlockProps extends HTMLAttributes<HTMLPreElement> {
   children: ReactNode;
@@ -37,15 +36,6 @@ export function CodeBlock({ children, ...props }: CodeBlockProps) {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, []);
-
-  // Render mermaid code blocks as diagrams (after hooks to satisfy rules-of-hooks)
-  if (language === "mermaid" && children && typeof children === "object" && "props" in children) {
-    const codeElement = children as ReactElement<{ children?: string }>;
-    const chart = typeof codeElement.props.children === "string" ? codeElement.props.children.trim() : "";
-    if (chart) {
-      return <MermaidDiagram chart={chart} />;
-    }
-  }
 
   async function handleCopy() {
     const text = preRef.current?.textContent ?? "";
