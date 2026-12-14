@@ -2,7 +2,7 @@
  * "Fable as my Claude Code advisor" blog post diagrams: the consult loop
  * and the three moments it fires (both animated), plus the enable path
  * (static). Editorial SVG, themed to site colors, animated with CSS
- * keyframes (see diagrams-mac-studio-motion.tsx). Base styles are the
+ * keyframes (see diagram-mac-studio-motion.tsx). Base styles are the
  * finished, fully lit diagram; animation only attaches when the reader
  * has not asked for reduced motion.
  */
@@ -17,7 +17,7 @@ import {
   StepBadge,
   elbowPath,
 } from "./diagram-editorial";
-import { MOTION_OK, MotionStyle, litFrames } from "./diagrams-mac-studio-motion";
+import { MOTION_OK, MotionStyle, litFrames } from "./diagram-mac-studio-motion";
 
 interface DiagramProps {
   caption?: string;

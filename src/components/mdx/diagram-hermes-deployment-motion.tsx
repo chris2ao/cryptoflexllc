@@ -1,6 +1,6 @@
 /**
  * Motion kit for the Hermes Deployment diagrams. Builds on the shared
- * keyframe helpers in diagrams-mac-studio-motion.tsx. Base styles are the
+ * keyframe helpers in diagram-mac-studio-motion.tsx. Base styles are the
  * finished, fully lit diagram; every animation rule lives inside the
  * prefers-reduced-motion media query, so screenshots, RSS and
  * reduced-motion readers see the final state. Keyframe names are global,
@@ -13,7 +13,7 @@ import {
   litFrames,
   growFrames,
   travelFrames,
-} from "./diagrams-mac-studio-motion";
+} from "./diagram-mac-studio-motion";
 
 export { MotionStyle };
 

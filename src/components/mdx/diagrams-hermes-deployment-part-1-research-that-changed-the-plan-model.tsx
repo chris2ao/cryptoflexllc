@@ -2,7 +2,7 @@
  * Hermes Deployment Part 1 diagrams, model half: Qwen4-35B-A3B anatomy,
  * the memory estimate and the bake-off design. Editorial SVG, themed to
  * site colors, animated with CSS keyframes (see
- * diagrams-hermes-deployment-motion.tsx). Base styles are the finished
+ * diagram-hermes-deployment-motion.tsx). Base styles are the finished
  * diagram; motion only runs when the reader allows it.
  */
 
@@ -24,7 +24,7 @@ import {
   sweep,
   dimAfter,
   motionCss,
-} from "./diagrams-hermes-deployment-motion";
+} from "./diagram-hermes-deployment-motion";
 
 interface DiagramProps {
   caption?: string;

@@ -2,7 +2,7 @@
  * "Outgrowing the Mac Mini" blog post diagrams, part one: the server, its
  * memory problem, the decision, and the hardware change. Editorial SVG,
  * themed to site colors, animated with CSS keyframes (see
- * diagrams-mac-studio-motion.tsx).
+ * diagram-mac-studio-motion.tsx).
  */
 
 import { DiagramLightbox } from "./diagram-lightbox";
@@ -21,7 +21,7 @@ import {
   litFrames,
   growFrames,
   travelFrames,
-} from "./diagrams-mac-studio-motion";
+} from "./diagram-mac-studio-motion";
 
 interface DiagramProps {
   caption?: string;

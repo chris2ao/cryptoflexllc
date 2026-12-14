@@ -2,7 +2,7 @@
  * Hermes Deployment Part 1 diagrams, design half: the team and merge gate,
  * the containment layers and the phase roadmap. Editorial SVG, themed to
  * site colors, animated with CSS keyframes (see
- * diagrams-hermes-deployment-motion.tsx). The base styles are the finished
+ * diagram-hermes-deployment-motion.tsx). The base styles are the finished
  * diagram; motion only runs when the reader allows it.
  */
 
@@ -22,7 +22,7 @@ import {
   travel,
   showBetween,
   motionCss,
-} from "./diagrams-hermes-deployment-motion";
+} from "./diagram-hermes-deployment-motion";
 
 interface DiagramProps {
   caption?: string;
