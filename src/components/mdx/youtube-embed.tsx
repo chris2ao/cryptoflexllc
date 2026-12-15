@@ -9,8 +9,11 @@ interface YouTubeEmbedProps {
   title: string;
   /** Optional caption rendered beneath the player. */
   caption?: string;
-  /** Optional start offset in seconds. */
-  start?: number;
+  /**
+   * Optional start offset in seconds. MDX posts must write it as a string
+   * (`start="90"`): next-mdx-remote's default blockJS strips `start={90}`.
+   */
+  start?: number | string;
 }
 
 /**
@@ -25,9 +28,10 @@ export function YouTubeEmbed({ id, title, caption, start }: YouTubeEmbedProps) {
   const [active, setActive] = useState(false);
 
   const thumbnail = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  const startSeconds = Math.floor(Number(start));
   const src =
     `https://www.youtube-nocookie.com/embed/${id}` +
-    `?autoplay=1&rel=0${start ? `&start=${start}` : ""}`;
+    `?autoplay=1&rel=0${startSeconds > 0 ? `&start=${startSeconds}` : ""}`;
 
   return (
     <figure className="not-prose my-6">

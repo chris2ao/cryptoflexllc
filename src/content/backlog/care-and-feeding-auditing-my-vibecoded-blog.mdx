@@ -225,6 +225,8 @@ Removing Mermaid was decided on a wrong diagnosis. The result still stands: the 
 
 The site still runs MDX with the default `blockJS: true`, which is the safer setting. The new diagrams take no props, so nothing in them needs a JavaScript expression, and nothing in them can vanish the way the charts did. After the Mermaid removal, a scan of every post and backlog draft found zero JSX expression props left in MDX, outside code samples. Every `chart={...}` you've seen here sits inside a fenced code block, since a live one would have repeated the bug this post is about.
 
+Keeping that setting was a choice, so the silence had to go instead. A check now runs in CI and in the script that validates every draft as it's written: any `prop={...}` outside code fails with its line number, and the message says to use a string prop. Pointed at the three posts as they were published in May, it flags all five charts.
+
 The three old posts got updated too. Their MDX now uses the new components, and no prose changed. The agent also added captions and chips to the diagrams.
 
 Claude told me twice on December 13 that the upgrade caused the breakage. On December 14 it said that was wrong, and showed the evidence.
@@ -236,7 +238,6 @@ A few things are not done, so here they are.
 - The weekly digest (CLAUD-1130). The first real send on nodemailer 10 was the Monday December 14 cron at 14:00 UTC, through Gmail. That's the one path I couldn't prove locally, and I hadn't checked the result when I wrote this.
 - The cleanup cron (CLAUD-1132). While monitoring, Claude found `/api/cron/cleanup-page-views` throwing recurring database timeout errors in Vercel runtime errors since November 8. Unfixed.
 - The new diagram wording (CLAUD-1131). Unreviewed.
-- A guard against this exact bug (CLAUD-1140). A validation check that flags `prop={...}` in posts would stop an expression prop from silently vanishing again. It's filed, and it isn't built.
 
 ## Care and Feeding
 
