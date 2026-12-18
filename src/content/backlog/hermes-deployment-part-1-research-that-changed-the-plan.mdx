@@ -379,8 +379,14 @@ Each agent gets its own Colima VM with the Docker terminal backend. A `pf` ancho
 
 Phase 1 can't end until 16 denial tests all print PASS. They include calling the model without the key (must return 401), merging a PR not by Dave's bot, `git push origin main` from Dave's profile (blocked by the 1.0 gate), and editing or renaming `SOUL.md`.
 
+<Info title="Update: What Changed After This Was Written">
+Three things in this design changed before Phase 1 finished. Only Dave got a Colima VM: Sgt and Betty lost their shell, file and code tools instead, and an agent without a shell needs no sandbox. The denial table grew from 16 rows to 18. And the bake-off picked Splash over llama-server for Dave's model, with llama-server kept installed as the fallback. [Part 2](/blog/hermes-deployment-part-2-building-the-night-shift) has the details.
+</Info>
+
 ## What I'd Tell Someone Starting This
 
 I found out about Hermes 1.0 while the plan was still a set of documents, so the fix was an edit. I'd take that over learning it after the LaunchDaemons were already written.
 
 The first number I'm waiting on is step 1.7, a 100K-token prompt on the Studio and a look at how much memory the Q5 build actually holds. Until then, my 30 GiB is an estimate with a cap behind it.
+
+The measured answer, and everything else the Mac Studio pushed back on, is in [Part 2](/blog/hermes-deployment-part-2-building-the-night-shift).
