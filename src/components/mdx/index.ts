@@ -299,6 +299,19 @@ export {
   HermesClueVerdictDiagram,
 } from "./diagrams-hermes-deployment-part-1-research-that-changed-the-plan";
 export {
+  HermesNightShiftBuildingDiagram,
+  HermesSeriesTimelineDiagram,
+  HermesSandboxOptionsDiagram,
+} from "./diagrams-hermes-deployment-part-2-building-the-night-shift";
+export {
+  HermesInstallTroubleshootingDiagram,
+  HermesBakeOffResultsDiagram,
+} from "./diagrams-hermes-deployment-part-2-building-the-night-shift-install";
+export {
+  HermesDenialScoreboardDiagram,
+  HermesRoundsPivotDiagram,
+} from "./diagrams-hermes-deployment-part-2-building-the-night-shift-tests";
+export {
   AdvisorConsultLoopDiagram,
   AdvisorTriggerTimelineDiagram,
   AdvisorEnablePathDiagram,
@@ -320,3 +333,20 @@ export {
   AuditFunnelDiagram,
   SignalLanesDiagram,
 } from "./diagrams-care-and-feeding-auditing-my-vibecoded-blog";
+export {
+  HermesSignUpMapDiagram,
+  HermesKeyHolderMatrixDiagram,
+  HermesNightTimelineDiagram,
+  HermesFirstLoopDiagram,
+  HermesScopeHuntDiagram,
+} from "./diagrams-hermes-deployment-part-3-accounts-keys-and-going-live";
+export {
+  HermesNightShiftClockDiagram,
+  HermesSgtModelJourneyDiagram,
+  HermesGoCapsDiagram,
+} from "./diagrams-hermes-deployment-part-4-the-night-shift-clocks-in";
+export {
+  HermesCloseToolSequenceDiagram,
+  HermesMergeTimeoutBugDiagram,
+  HermesWhoCanDoWhatDiagram,
+} from "./diagrams-hermes-deployment-part-4-the-night-shift-clocks-in-gate";
