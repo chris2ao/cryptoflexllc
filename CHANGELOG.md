@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-18 - Hermes Deployment Parts 2-4 Backlog Drafts, Part 1 Update
+
+### What changed
+- **Wrote** three backlog drafts, Hermes Deployment Parts 2-4 ("The Night Shift"), with 6 diagram files (18 components), covers and screenshots under `public/blog/<slug>/`, 3 cover register rows, and registrations in `src/components/mdx/index.ts` and both `[slug]/page.tsx` files (2b6e0f2)
+- **Reviewed** all three drafts with one chief-editor pass across the series before commit
+- **Updated** Hermes Deployment Part 1 for what changed after it was written (1c9e336)
+
+### What was learned
+- `npm run build` never compiles backlog MDX (the backlog page is force-dynamic and auth-gated), so render-verify through a temporary route plus `next dev`
+- Deleting temporary routes leaves stale `.next/dev/types` (validator.ts, routes.d.ts) that fail the next build with TS2307 until `.next/dev` is removed
+- Parallel blog-pipeline runs that share a source section listing images each embed every listed image
+- Diagram authors can split components into suffixed files (-install, -tests, -gate) that the skill's commit command misses, so stage by name or glob
+- One chief-editor agent reading all parts caught cross-part repetition and factual overstatements the per-post editors could not
+
 ## 2026-12-13 - Fable Advisor Post, CI Fix, Dependency Sweep, Mermaid Removed
 
 ### What changed
