@@ -4,7 +4,10 @@ on:
   push:
     branches:
       - main
+  # Only pull requests into main: a run for another branch could turn the required check green for other code.
   pull_request:
+    branches:
+      - main
 
 # Least-privilege token (F-L2). No job step writes to the repository; deploys
 # are handled by Vercel's own GitHub integration, not this workflow.
@@ -13,7 +16,10 @@ permissions:
 
 jobs:
   ci:
+    # The name branch protection asks for. The old name, ci, also ran for pull requests into any branch.
+    name: site-checks
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     env:
       DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy"
@@ -25,10 +31,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
           # Resolve the newest 22.x instead of the runner's cached copy so
@@ -43,13 +51,15 @@ jobs:
         run: bash scripts/check-frontmatter-fences.sh
 
       - name: Secret scan (gitleaks)
-        # Report-only on introduction so a misconfiguration cannot block CI.
-        # Flip continue-on-error to false once a clean run is confirmed.
-        continue-on-error: true
+        # Blocking since 2026-12-19 (a clean run was confirmed). The download must match its published checksum.
         run: |
           GITLEAKS_VERSION=8.21.2
-          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xzf - gitleaks
-          ./gitleaks dir . --no-banner --redact --exit-code 1
+          GITLEAKS_SHA256=5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -sSfL --retry 3 -o "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" dir . --no-banner --redact --exit-code 1
 
       - name: Type check
         run: npx tsc --noEmit
