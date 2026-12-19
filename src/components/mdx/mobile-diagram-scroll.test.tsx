@@ -149,6 +149,8 @@ describe("every registered diagram is covered", () => {
   // Every function a diagrams-*.tsx file exports is treated as a diagram
   // below. Shared helpers (wrappers, path builders, text primitives) belong
   // in a diagram-*.tsx module instead, like diagram-editorial.tsx.
+  // This test is the first to load every diagram file, which can take more
+  // than vitest's default 5 seconds on a busy CI machine.
   it("exports nothing but rendered diagrams from diagrams-*.tsx files", async () => {
     const offenders: string[] = [];
     for (const f of files) {
@@ -175,7 +177,7 @@ describe("every registered diagram is covered", () => {
       offenders,
       "move these non-diagram exports into a diagram-*.tsx helper module",
     ).toEqual([]);
-  });
+  }, 30_000);
 
   it("matches each outer svg to a real CSS bucket rule", async () => {
     let total = 0;
