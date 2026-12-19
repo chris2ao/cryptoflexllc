@@ -4,7 +4,10 @@ on:
   push:
     branches:
       - main
+  # Only pull requests into main: a run for another branch could turn the required check green for other code.
   pull_request:
+    branches:
+      - main
 
 # Least-privilege token (F-L2). No job step writes to the repository; deploys
 # are handled by Vercel's own GitHub integration, not this workflow.
@@ -13,6 +16,8 @@ permissions:
 
 jobs:
   ci:
+    # The name branch protection asks for. The old name, ci, also ran for pull requests into any branch.
+    name: site-checks
     runs-on: ubuntu-latest
 
     env:
