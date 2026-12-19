@@ -7,6 +7,11 @@ import rehypeStringify from "rehype-stringify";
 import { BASE_URL } from "@/lib/constants";
 const OG_IMAGE = `${BASE_URL}/CFLogo.png`;
 
+// Full-text posts make each item large: all 108 posts came to about 2.5 MB
+// per request, which counts against Vercel's Fast Origin Transfer limit.
+// Readers only need recent posts, so the feed carries the newest few.
+export const FEED_POST_LIMIT = 20;
+
 function escapeXml(str: string): string {
   return str
     .replace(/&/g, "&amp;")
@@ -44,7 +49,7 @@ async function markdownToHtml(markdown: string): Promise<string> {
 }
 
 export async function GET() {
-  const posts = getAllPosts();
+  const posts = getAllPosts().slice(0, FEED_POST_LIMIT);
 
   const items = await Promise.all(
     posts.map(async (post) => {
@@ -92,7 +97,9 @@ export async function GET() {
   return new Response(feed, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "s-maxage=3600, stale-while-revalidate",
+      // Posts change at most a few times a day; a longer CDN cache means
+      // fewer origin hits from feed readers and bots polling the feed.
+      "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
     },
   });
 }
