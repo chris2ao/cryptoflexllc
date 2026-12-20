@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-20 - Hermes Part 1 Cover and Opening, Code Block Fix, New Cover Process
+
+### What changed
+- **Rewrote** the cover and opening of the Hermes Deployment Part 1 draft to lead with the story instead of version pins (528cd56, CLAUD-1214); the post was published later that day (22f8504)
+- **Fixed** the code block language bug by reading the language on the server, which removes a hydration mismatch (PR 64, merged as b7f2575, CLAUD-1213)
+- **Added** "What an opener has to do" to `docs/cover-graphics-standards.md`, plus a cold-read step, and put the composition register back into one table (a46d1b1, CLAUD-1217)
+- **Updated** the private config repos with the designer, cold-read reviewer, truth check and pipeline changes (`CJClaudin_Mac` ca5b818, `CJClaude_1` 8f0d4e6)
+- **Followed up** in a separate session by redrawing five backlog covers under the new rules (8feecc6, CLAUD-1217)
+
+### What was learned
+- Asking for a post's "central mechanism" produced evidence boards (hashes, versions, run tables). Covers now start from the story a stranger would care about
+- Punchier headlines can be false. The first test cover said every build was green when the post says CI was red for fifteen days, so every cover claim is now checked against the post
+- Asking an AI checker to list problems missed two of three errors. Asking for a verdict on every claim, with the sentence that settles it, got all 32 right
+- `/sync` compares against local repo copies that it never updates, and cannot tell which side of a changed file is newer, so pull both repos first
+
 ## 2026-12-18 - Hermes Deployment Parts 2-4 Backlog Drafts, Part 1 Update
 
 ### What changed
