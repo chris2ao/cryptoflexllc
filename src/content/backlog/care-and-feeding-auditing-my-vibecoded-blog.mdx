@@ -1,7 +1,7 @@
 ---
 title: "Care and Feeding: The Audit That Found a February Cleanup Had Broken My Diagrams"
 date: "2026-12-14T09:00:00"
-description: "A routine audit of this blog turned up five diagrams that had been showing red error boxes behind green builds. The cause was one line deleted three hours after a February security patch, and my first diagnosis was wrong."
+description: "A routine audit of this blog turned up five diagrams that had been showing red error boxes behind green deploys. The cause was one line deleted three hours after a February security patch, and my first diagnosis was wrong."
 tags:
   - Security
   - Web Development
@@ -12,7 +12,7 @@ series: Security Engineering
 seriesOrder: 15
 schemaType: TechArticle
 coverImage: /blog/care-and-feeding-auditing-my-vibecoded-blog/infographic.jpg
-coverImageAlt: "Cover titled The upgrade didn't break it. Top row: four deployment cards for the phase 3 post's first diagram, c9215ec (2026-11-26, the oldest Vercel keeps, error on all three posts: 2, 2 and 1), ac92da4 (before any dependency change, reading 'replace'), 34c59f7 (after npm audit fix, 2 on the phase 3 post) and 0142cb9 (after the upgrade, reading 'length'), each showing a red Diagram render error box, with Mermaid 11.17.2 on the first three and 12.4.1 on the last. Bottom row: the real cause on February 13, a green commit 5507ad8 adding blockJS: false, three hours later a red struck-through commit eccb247 deleting it as cleanup, since false is the default anyway, though the default is true."
+coverImageAlt: "Cover titled A code cleanup quietly broke five diagrams, and every deploy stayed green. The line under it says one setting came with a security patch, a cleanup deleted it about three hours later, and the red boxes sat there for at least 17 days. A dark gallery wall shows five brass-framed pictures in three groups, labelled Post 1 with one frame, Post 2 with two and Post 3 with two, and every frame holds a red warning triangle and the words Diagram render error. A green sign reading Deploy OK hangs over them. On the floor at the right a broom sweeps a small brass bolt, tagged one setting, toward a dustpan, and a yellow sticky note above, the cleanup's note, reads since false is the default anyway. Three questions the post answers run along the bottom: why was the first suspect innocent, was false really the default, and how did old deploys crack the case."
 ---
 
 For at least 17 days, five diagrams on my blog showed a red error box while every deploy stayed green. I only saw them because Claude Code loaded the live pages after a dependency upgrade, and our first explanation for them was wrong.
