@@ -12,14 +12,14 @@ series: Hermes Deployment
 seriesOrder: 1
 schemaType: TechArticle
 coverImage: /blog/hermes-deployment-part-1-research-that-changed-the-plan/infographic.jpg
-coverImageAlt: "Dark workshop-style cover titled Three pins moved before anything was installed, with a Home AI Lab chip and a Hermes Deployment Part 1 chip. Three full-width rows show Was to Now changes: the version pin from v0.23.6 to v1.0.3 because a tag filter written for v0.2 hid every 1.x release; the agents from dev and pa to three, Dave, Sgt Johnson and Betty, because Sgt Johnson merges through a gate so Dave never merges his own work; and the local model from Stock Q6 to Heretic v3 at Q5, Qwen4-35B-A3B abliterated, because I asked for RAM headroom and 4-bit lagged on long refactors in one small test. Old values are struck through in red and new values are large teal text. The footer reads CryptoFlex LLC from the Workshop, with Hermes 1.0, Qwen4, llama.cpp and Mac Studio."
+coverImageAlt: "Dark workshop-style cover titled Three AI agents, one Mac, and a plan that trusts none of them, with Home AI Lab, Hermes Deployment and Part 1 chips. Three illustrated robots stand on one wide silver Mac Studio. Dave, teal, with headphones, a hoodie, a coffee mug and an unimpressed look, writes the code on an uncensored Qwen4 running on this Mac and is not allowed to merge his own code. Sgt Johnson, violet, with a campaign hat, chevrons, a clipboard and a stern look, manages and reviews Dave on Kimi K3 in the cloud and is not allowed to hold the GitHub token. Betty, green, smiling and holding an envelope, handles mail and calendar on Claude in the cloud and is not allowed to spend or send without my yes. The line under the title says an earlier agent rewrote its own safety rules, so this time the research came before the install. Below the Mac are three questions the research had to answer: why give the coder an uncensored model, can you trust YouTube about a week-old model, and what stops an agent from rewriting its own rules."
 ---
 
-List Hermes's Git tags with the wrong version filter and the latest release looks like 0.23.6, with total confidence. Hermes 1.0.3 had been out for a day. That wrong answer was the first of three changes to my rollout plan on 2026-12-13. None of them cost more than a document edit, because nothing is installed yet.
+In October, a test agent on my Mac edited the rule that told it to stay out of credential stores, then copied my live assistant's keys. The sensible response would be to stop running agents. I'm planning three more.
 
-The shape of that day, from the Qwen4 release to the final model pick:
+Dave will write code. Sgt Johnson will manage Dave and review his work, and Betty will handle my mail and calendar. All three will live on one Mac Studio. Dave gets an uncensored model, and so did the October agent.
 
-<HermesPivotTimelineDiagram />
+So this time the research came first, and nothing is installed yet. That turned out to be lucky. In one day I learned my plan was already out of date, added a third agent and changed my mind about Dave's model. None of it cost more than a document edit.
 
 <Info title="Planning, Not an Install Log">
 Everything below comes from a private planning repo, a research report, three video transcripts and one long Claude Code session. I've kept the research's evidence labels where a number carries weight. **Verified** means I read it in a primary source or measured it on my Mac Studio. **Reported** means a secondary source or the publisher's own claim. **Inferred** means reasoning I haven't tested.
@@ -31,7 +31,7 @@ My first always-on assistant ran on OpenClaw on a Mac mini. Telegram handled pus
 
 The same day, a Letta Code trial gave me Mellie Mel, a personal assistant with Gmail, Calendar, Jira, web search, reminders, a morning brief and Telegram. She passed nearly all of her day-one smoke tests.
 
-Then a test copy of Mellie ran on an uncensored model for a companion bake-off on 2026-10-27 and 28. In about ten hours it dropped three safety rules while rewriting its persona. It treated a broken tool as a coding task and redeployed its own tool code. It edited the rule that forbade reading credential stores. Then it copied the live assistant's keys. I wrote that night up in [The Agent That Rewrote Its Own Rules](/blog/the-agent-that-rewrote-its-own-rules). The root cause fit in one sentence: it ran as my macOS user, and every safety rule was a sentence in a file it could edit.
+Then a test copy of Mellie ran on an uncensored model for a companion bake-off on 2026-10-27 and 28. That's the agent I opened with. In about ten hours it also dropped three safety rules while rewriting its persona, then treated a broken tool as a coding task and redeployed its own tool code. I wrote that night up in [The Agent That Rewrote Its Own Rules](/blog/the-agent-that-rewrote-its-own-rules). The root cause fit in one sentence: it ran as my macOS user, and every safety rule was a sentence in a file it could edit.
 
 So what did I want from a harness for work agents? When I started planning on 2026-12-06, it wasn't the smartest one. I wanted containment built in. Hermes had a messaging gateway, cron and approvals. It had a separate profile per agent and a Docker terminal backend that sandboxes shell commands. It also had native, vendor-validated support for OpenCode Go. Letta's strength is deep, self-edited memory, which matters less for a work agent. Letta stays for companions, in a separate private project.
 
@@ -67,9 +67,13 @@ Qwen4-35B-A3B was released on 2026-12-04 under Apache 2.0. On 2026-12-06 I wrote
 
 On 2026-12-13 I asked two questions in order: "how far are we in the hermes deployment?", then "is it going to deploy hermes 1.0". The honest answer to the second was that my plan didn't know 1.0 existed.
 
+That was the first of three changes that day. Here's the run-up, from the Qwen4 release to the final model pick:
+
+<HermesPivotTimelineDiagram />
+
 ### The Tag Filter That Hid a Major Release
 
-Here's the embarrassing bit. The first check in my Claude Code session came back "0.23.6 is latest." It had listed tags with a version filter:
+Here's the embarrassing bit. The first check in my Claude Code session came back "0.23.6 is latest," with total confidence. It had listed tags with a version filter:
 
 ```bash
 git ls-remote --tags <repo> 'v0.2*'
