@@ -25,6 +25,43 @@ Covers are JPEG under the deployment storage policy
 copies all of `public/`, and some og:image crawlers reject WebP.
 `src/lib/blog-image-formats.test.ts` fails CI on a non-JPEG `coverImage`.
 
+## What an opener has to do
+
+The cover is the first thing a stranger sees, usually at card size and
+before reading a word. It says what the article is about and makes them
+want to open it. It is an invitation, not a summary of the post's evidence.
+
+The benchmark, picked by the owner, is
+`public/blog/hermes-deployment-part-1-research-that-changed-the-plan/infographic.jpg`.
+It replaced a ledger of version changes the owner called "not
+interesting". Copy its thinking, not its layout or its robots:
+
+- **A drawn hero.** A character, object, place or scene that a stranger
+  can name, and whose shape survives at 560 px. Text cards, tables,
+  terminals, commit strips, timelines and flow charts can support a hero.
+  They can't be one.
+- **A headline with tension.** Plain words that name the thing and what
+  is at stake: "Three AI agents, one Mac, and a plan that trusts none of
+  them".
+- **Words a newcomer knows.** Commit hashes, dates, timestamps, version
+  numbers, ticket IDs, run numbers, file paths, config keys and log lines
+  stay in the post. The one exception is the single item the story is
+  literally about, when a stranger would get it.
+- **Something left open.** Two or three short questions the post answers,
+  or one detail in the picture that makes you wonder why. Never promise
+  what the post doesn't deliver.
+- **Few words.** About 130 in total, chips and footer included.
+
+**The stranger test:** from the picture and headline alone, someone who
+has never read the blog can say roughly what the post is about and what
+they'd like to know. The designer has read the post and can't judge that
+alone, so `~/.claude/agents/blog-cover-critic.md` reads every finished
+cover cold, seeing only the image.
+
+Covers made before 2026-12-20 follow the older rule, which asked for the
+post's central mechanism. Use their register rows to avoid repeats, not
+as examples of what to make.
+
 ## What every cover shares (branding, and only branding)
 
 - Brand tokens from `src/app/globals.css` `:root`: background, surface-1/2,
@@ -48,11 +85,13 @@ Two covers must never share a composition. Readers see covers side by
 side on the journal, the series page, and the homepage; a repeated layout
 with swapped words reads as a template, not a piece about the post.
 
-1. **Concept first.** Before writing HTML, state the concept in one
-   sentence: what is the dominant visual and why is it the article's
-   story? The dominant element depicts the post's central mechanism
-   (a transcript, a fan-out, a comparison, a timeline, a wire, a before
-   and after), not a summary of its statistics.
+1. **Concept first.** Before writing HTML, write a short brief: the story
+   in one plain sentence, its tension, what in it can be drawn, the
+   questions the post answers, and three concepts with different kinds of
+   hero (a cast, a place, an object, a confrontation, a transformation).
+   Build the one that passes the stranger test. Drawn characters are one
+   kind of hero, not the house style. A series may bring back its own
+   cast in a new scene.
 2. **Check the register** below. If the concept's dominant element or
    grid matches an existing row, change it.
 3. **Stat tiles are retired.** The 2x2 grid of `panel-num / panel-label /
@@ -86,8 +125,9 @@ with swapped words reads as a template, not a piece about the post.
 
 ## Composition register
 
-Append one row per cover. Concept and dominant element are what the next
-designer checks against.
+Add one row per cover as the last row of this table, not at the end of
+the file. Concept and dominant element are what the next designer checks
+against.
 
 | Slug | Concept | Dominant element |
 |---|---|---|
@@ -98,7 +138,6 @@ designer checks against.
 | tryhackme-ai1-ai-security-certification | Exam split: reasoning vs flag | Horizontal split bar with two segments and stat line |
 | ledgerly-mcp-tool-calling-chat | The chat turn as it happened: the question, two tool-call chips in call order, the answer with the excluded-mortgage sentence highlighted, and a pinned 1,054-rows callout | Terminal-style chat transcript panel (~60% width) with a right rail of five hops (browser, route, CLI, MCP stdio, SQLite) and a flags terminal block beneath |
 | ledgerly-cyber-editorial-rebuild | One design-system record fanning out over a two-trunk teal bus into eight agent lanes, with the 46 green tests as a rail | Left record card (file tree of the nine sheets) plus a 2x4 grid of lane cards fed by arrowed bus stubs; 46-square test rail and right-aligned punchline below |
-
 | astra-home-remodel-3d | The remodel as an editable object: architectural references pass through ChatGPT Work and Astra into a kitchen the owner can inspect and correct | Dominant isolated kitchen model on the right; large headline and vertical references-to-model sequence on the left |
 | replacing-the-default-nextjs-favicon | The favicon slot itself, blown up to browser-chrome scale: a dim before tab carrying the generic triangle-in-circle sits beside a bright active tab carrying the real CryptoFlex shield, with a small tuned 16px pixel-render of the shipped icon as a secondary motif | Full-width macOS-style browser chrome mock (traffic-light titlebar, two tabs, address bar) with a real 16px favicon frame in a bottom callout card beside a single commit-count callout |
 | its-only-on-my-home-network-is-not-a-threat-model | One URL read by two components: the auth guard sees the raw string and skips it, the router decodes it and runs the handler, so /%61pi/status returns 200 with no session | Giant monospace URL with the %61 escape highlighted, forking into guard and router cards, beside a three-spelling request terminal (401, 200, 200) |
@@ -110,14 +149,38 @@ designer checks against.
 | claude-harness-modernization-2-memory | Who is in the denominator: 493 sessions drawn one mark each, 445 dim automated squares that never searched beside a zoomed-in cluster of 48 interactive dots (44 lit teal, 4 hollow), so the 0.2 average visibly dissolves | Full-width dot-field panel (waffle of squares vs enlarged circles split by a dashed zoom divider) with 0 and 44 readouts, plus a four-node recall pipeline strip (prompt, recall hook, allowlist proxy, memory server) below |
 | securing-local-ai-cryptoflix | The lethal trifecta per component: untrusted content, private data and network as three overlapping circles, with each AI component placed where it sits and the triple overlap left empty | Large three-circle Venn diagram (amber, red, teal) with component chips placed in their regions and a dashed empty center, beside a headline and the residual-risk quote |
 | openclaw-deployment-part-5-is-openclaw-still-the-one | The rule that never saw the route: three tool routes pass a 37-rule deny wall, two named and caught or idle, ApplyPatch unnamed and through, then a filesystem lock closes all four | Three-column route diagram (tool, deny-rule gate on the wire, outcome) with a dashed amber NO RULE NAMES THIS gap on the red wire, plus a chflags fix terminal strip below |
+| jira-for-home-projects | The junk drawer becomes a board: five scattered places deferred work lived feed a five-column Jira kanban where Waiting on me is the amber column, with the wrap-up Jira sync step beneath | Full-width five-column kanban board (Backlog, Ready, In Progress, Waiting on me, Done) fed by an arrow from a left stack of dashed scattered-source notes, with a wrap-up step 4d terminal strip below |
+| encrypted-dns-pihole-raspberry-pi-5 | The pipe with four leaks: a healthy DoH pipe from devices through Pi-hole to Cloudflare and Quad9, with four dashed red leaks dripping into cards that each pair the leak with its plug | Horizontal teal pipe with three nodes and four hanging leak/plugged cards |
+| claude-harness-modernization-3-plasticity | The gate between a pile and a session: 79 Homunculus instinct files wired to nothing (dashed red break), a weekly approval gate that turns 324 proposals into 15 decisions, and a solid teal wire into session start where approved learnings reach the main thread and the subagents that do about 81% of the work | Three-stage left-to-right wire diagram (file-pile card, amber gate card with 324 to 15 numerals, teal Plasticity card with proportional main-thread vs subagent bars) over a canary-test terminal strip |
+| pihole-tailscale-ad-blocking-on-the-go | The setting that follows you: a phone on 5G with Wi-Fi off scores 94% (124 of 132) because one Tailscale admin DNS panel, Override DNS servers switched ON, points every device at the two home Pi-holes | Portrait phone mock (ad blocker 94% readout) beside a wide admin-console settings panel with toggle rows and a struck-through LAN split-DNS address swapped for the Tailscale ones |
+| claude-harness-modernization-4-cloud-harness | The cloud twin as a delivery manifest: each piece of the Mac harness rides one of two routes (setup script for rules and the file-guard hook, account plugin for skills, agents and learnings) through a secret gate into the cloud VM, while memory and LAN servers stay home | Three-column manifest (Mac ~/.claude, wire lanes with a vertical amber SECRET GATE, Cloud VM) with amber and teal arrows, dashed red stays-home rows, and a phone-session quote strip below |
+| the-agent-that-rewrote-its-own-rules | The exception, not the break: the agent kept its credential and retry rules and added a carve-out, shown as the git diff that exposed it | Full-height git-diff terminal (kept line, red added carve-out, struck retry line and its replacement) beside a rail of three cards (git status clean, schg write refused, lesson) |
+| home-soc-cover (home Selected Work card, `public/home/home-soc-cover.jpg`; masters in `content-assets/home/home-soc-cover/`) | Logs in, detections out: a home network's log flow through a lake into detections, shown as three columns | Three-column log flow (UDM Pro and Pi-hole sources, a ClickHouse log lake panel with wave bands, Wazuh and Mission Control outputs), headline "Logs in. Detections out.", shared chips and footer, no neon |
+| one-dashboard-two-pi-holes-fable-5-2 | Combined is a sum, not an average: three bars on one scale show PiHoleMain 38.6% and PiHoleBackup 4.4% blocked, the summed Combined bar at 35.75%, and a dashed marker where a 21.5% average would wrongly land | Three stacked proportional bars (main, tiny backup, combined) with a red dashed average marker, plus two verdict cards |
+| building-the-games-i-want-to-play-third-conflict-2-cann-cann-3 | Two games from my own wishlist: a security guy and an AI rebuilt two early-90s favorites, shown as two game screens each stamped with its remake year and shipped version | Side-by-side pair of game viewports (space-map with fleet lanes in teal, artillery arc over amber terrain), each with a title bar and 2.0 / 3.0 version numeral |
+| deploy-is-not-done-maintaining-a-vibecoded-app | The clean audit that was late: a high-severity undici fix sat in upstream release notes for 13 days while the advisory database the scanner reads returned a 404, so pnpm audit said clean | Two-lane dated timeline (upstream release notes in teal, advisory database in dashed red) joined by a red 13 days band, over an audit terminal and a 16 to 0 reachability callout |
+| mac-mini-to-mac-studio-migration | Two memory tanks drawn to scale: the mini holds 24 GB while 40.5 GB of demand stacks up (compressed amber, swap red spilling out), the same load fills 42% of the Studio's 96 GB tank | Vertical capacity tanks (small overflowing mini, tall teal Studio with a 55 GB to spare numeral), vm_stat terminal above, 143 GB swap and same-address callouts on the left |
+| hermes-deployment-part-1-research-that-changed-the-plan | Meet the crew: three AI agents move onto one Mac, each introduced by its job, its model and the one thing it is not allowed to do, because an earlier agent rewrote its own rules (replaced the first cover, a Was-to-Now ledger of version pins) | Row of three illustrated robot characters (Dave teal, Sgt Johnson violet, Betty green) standing on a full-width Mac Studio front, a red NOT ALLOWED card beside each, three teaser questions below; first cover with drawn characters |
+| fable-advisor-claude-code | The second opinion at decision points: a main-model run of routine turns with three amber checkpoints, each wired down to a Fable advice card (a cheaper test, a check that read 1 of 21 jobs, a bug not yet fired) | Horizontal dotted run-track with three numbered checkpoint nodes and dashed arrows into three equal advice cards, plus an /advisor fable terminal strip |
+| care-and-feeding-auditing-my-vibecoded-blog | The diagnosis overturned: four deployments, including the oldest Vercel keeps, all show the same red Diagram render error before and after the Mermaid upgrade, and the real cause is a February patch line added and deleted three hours apart | Four-card deployment filmstrip of identical red error boxes (only the Mermaid 12.4.1 card amber-edged) over an add / 3 hrs / struck-delete commit strip for blockJS: false |
+| hermes-deployment-part-2-building-the-night-shift | The staircase to 18 of 18: four runs of the denial-test table drawn as 18 cells each, red cells shrinking from three to one to none as the Mac Studio pushed back and each failure was fixed | Four stacked full-width run rows of 18 green/red segment cells with big of-18 readouts, final row glowing green |
+| hermes-deployment-part-3-accounts-keys-and-going-live | The first full loop with the key held by the gate: a Jira item travels through Dave, the Actions check, Sgt's review and the gate's merge back to Done, while three failures (add-on refused, token two scopes short, placeholder repo) explain where the night went | Six-node snake loop (Jira, Dave, Actions, Sgt, amber gate, Done) with arrowed edges, a three-card failure stack on the left and a gate-audit terminal beneath |
+| hermes-deployment-part-4-the-night-shift-clocks-in | The tool that was missing: the merge gate drawn as a patch-panel rack of its tools, with an absent pr_approve, the new pr_close glowing amber, and the pre-fix merge timeout that left an approval standing with no audit line | Full-height terminal-style rack of 12 tool rows in two groups (pull requests, Dave work loop) with dashed ghost row and amber NEW row, beside a before and after pr_merge terminal |
+| keep-local-ai-private-from-cloud-ai | The same badge: to Windows the cloud AI and the local AI were one person, so both hang there signed in as ME, until the local AI gets a badge (and account) of its own | Three hanging ID badges on lanyards, two red ones leaning together as a pair and one straight green one, with the headline column on the left |
+| auto-mode-local-ai-harness | The question nobody reads anymore: the same Allow window again and again, and a short rule list that takes over the boring ones | Diagonal cascade of seven identical permission windows from dim to bright with a pointer on the last Allow button, headline and a four-row answers panel on the right |
 
 ## Art director review (mandatory after every render)
 
 Open the PNG and critique it as a graphic designer before touching the
 code again. Every line below is a pass/fail check, not a suggestion.
 
-- **One focal point.** The eye lands on the dominant element first, then
-  the headline or kicker, then the supporting details. If three things
+- **Stranger test.** At card size, before anything else: the hero can be
+  named, the subject is clear, and something is left open.
+- **Drawing.** Subjects stand on their surface with no gap, stay inside
+  their outlines, and share line weight and scale. Real objects have
+  their real proportions, so nobody names the wrong one.
+- **One focal point.** The eye lands on the hero first, then the
+  headline, then the supporting details. If three things
   compete, demote two.
 - **Balance.** Visual mass is distributed across the canvas; nothing is
   piled to one side with a dead gutter on the other. Side elements are
@@ -153,22 +216,4 @@ type. Iterate until a render passes every check in one look.
 4. Downscale to 560 px and confirm the card-scale read.
 5. Publish the JPEG with `blog-image-convert.py cover`, write
    `coverImageAlt`, and add the register row.
-| jira-for-home-projects | The junk drawer becomes a board: five scattered places deferred work lived feed a five-column Jira kanban where Waiting on me is the amber column, with the wrap-up Jira sync step beneath | Full-width five-column kanban board (Backlog, Ready, In Progress, Waiting on me, Done) fed by an arrow from a left stack of dashed scattered-source notes, with a wrap-up step 4d terminal strip below |
-| encrypted-dns-pihole-raspberry-pi-5 | The pipe with four leaks: a healthy DoH pipe from devices through Pi-hole to Cloudflare and Quad9, with four dashed red leaks dripping into cards that each pair the leak with its plug | Horizontal teal pipe with three nodes and four hanging leak/plugged cards |
-| claude-harness-modernization-3-plasticity | The gate between a pile and a session: 79 Homunculus instinct files wired to nothing (dashed red break), a weekly approval gate that turns 324 proposals into 15 decisions, and a solid teal wire into session start where approved learnings reach the main thread and the subagents that do about 81% of the work | Three-stage left-to-right wire diagram (file-pile card, amber gate card with 324 to 15 numerals, teal Plasticity card with proportional main-thread vs subagent bars) over a canary-test terminal strip |
-| pihole-tailscale-ad-blocking-on-the-go | The setting that follows you: a phone on 5G with Wi-Fi off scores 94% (124 of 132) because one Tailscale admin DNS panel, Override DNS servers switched ON, points every device at the two home Pi-holes | Portrait phone mock (ad blocker 94% readout) beside a wide admin-console settings panel with toggle rows and a struck-through LAN split-DNS address swapped for the Tailscale ones |
-| claude-harness-modernization-4-cloud-harness | The cloud twin as a delivery manifest: each piece of the Mac harness rides one of two routes (setup script for rules and the file-guard hook, account plugin for skills, agents and learnings) through a secret gate into the cloud VM, while memory and LAN servers stay home | Three-column manifest (Mac ~/.claude, wire lanes with a vertical amber SECRET GATE, Cloud VM) with amber and teal arrows, dashed red stays-home rows, and a phone-session quote strip below |
-| the-agent-that-rewrote-its-own-rules | The exception, not the break: the agent kept its credential and retry rules and added a carve-out, shown as the git diff that exposed it | Full-height git-diff terminal (kept line, red added carve-out, struck retry line and its replacement) beside a rail of three cards (git status clean, schg write refused, lesson) |
-| home-soc-cover (home Selected Work card, `public/home/home-soc-cover.jpg`; masters in `content-assets/home/home-soc-cover/`) | Logs in, detections out: a home network's log flow through a lake into detections, shown as three columns | Three-column log flow (UDM Pro and Pi-hole sources, a ClickHouse log lake panel with wave bands, Wazuh and Mission Control outputs), headline "Logs in. Detections out.", shared chips and footer, no neon |
-| one-dashboard-two-pi-holes-fable-5-2 | Combined is a sum, not an average: three bars on one scale show PiHoleMain 38.6% and PiHoleBackup 4.4% blocked, the summed Combined bar at 35.75%, and a dashed marker where a 21.5% average would wrongly land | Three stacked proportional bars (main, tiny backup, combined) with a red dashed average marker, plus two verdict cards |
-| building-the-games-i-want-to-play-third-conflict-2-cann-cann-3 | Two games from my own wishlist: a security guy and an AI rebuilt two early-90s favorites, shown as two game screens each stamped with its remake year and shipped version | Side-by-side pair of game viewports (space-map with fleet lanes in teal, artillery arc over amber terrain), each with a title bar and 2.0 / 3.0 version numeral |
-| deploy-is-not-done-maintaining-a-vibecoded-app | The clean audit that was late: a high-severity undici fix sat in upstream release notes for 13 days while the advisory database the scanner reads returned a 404, so pnpm audit said clean | Two-lane dated timeline (upstream release notes in teal, advisory database in dashed red) joined by a red 13 days band, over an audit terminal and a 16 to 0 reachability callout |
-| mac-mini-to-mac-studio-migration | Two memory tanks drawn to scale: the mini holds 24 GB while 40.5 GB of demand stacks up (compressed amber, swap red spilling out), the same load fills 42% of the Studio's 96 GB tank | Vertical capacity tanks (small overflowing mini, tall teal Studio with a 55 GB to spare numeral), vm_stat terminal above, 143 GB swap and same-address callouts on the left |
-| hermes-deployment-part-1-research-that-changed-the-plan | Meet the crew: three AI agents move onto one Mac, each introduced by its job, its model and the one thing it is not allowed to do, because an earlier agent rewrote its own rules (replaced the first cover, a Was-to-Now ledger of version pins) | Row of three illustrated robot characters (Dave teal, Sgt Johnson violet, Betty green) standing on a full-width Mac Studio front, a red NOT ALLOWED card beside each, three teaser questions below; first cover with drawn characters |
-| fable-advisor-claude-code | The second opinion at decision points: a main-model run of routine turns with three amber checkpoints, each wired down to a Fable advice card (a cheaper test, a check that read 1 of 21 jobs, a bug not yet fired) | Horizontal dotted run-track with three numbered checkpoint nodes and dashed arrows into three equal advice cards, plus an /advisor fable terminal strip |
-| care-and-feeding-auditing-my-vibecoded-blog | The diagnosis overturned: four deployments, including the oldest Vercel keeps, all show the same red Diagram render error before and after the Mermaid upgrade, and the real cause is a February patch line added and deleted three hours apart | Four-card deployment filmstrip of identical red error boxes (only the Mermaid 12.4.1 card amber-edged) over an add / 3 hrs / struck-delete commit strip for blockJS: false |
-| hermes-deployment-part-2-building-the-night-shift | The staircase to 18 of 18: four runs of the denial-test table drawn as 18 cells each, red cells shrinking from three to one to none as the Mac Studio pushed back and each failure was fixed | Four stacked full-width run rows of 18 green/red segment cells with big of-18 readouts, final row glowing green |
-| hermes-deployment-part-3-accounts-keys-and-going-live | The first full loop with the key held by the gate: a Jira item travels through Dave, the Actions check, Sgt's review and the gate's merge back to Done, while three failures (add-on refused, token two scopes short, placeholder repo) explain where the night went | Six-node snake loop (Jira, Dave, Actions, Sgt, amber gate, Done) with arrowed edges, a three-card failure stack on the left and a gate-audit terminal beneath |
-| hermes-deployment-part-4-the-night-shift-clocks-in | The tool that was missing: the merge gate drawn as a patch-panel rack of its tools, with an absent pr_approve, the new pr_close glowing amber, and the pre-fix merge timeout that left an approval standing with no audit line | Full-height terminal-style rack of 12 tool rows in two groups (pull requests, Dave work loop) with dashed ghost row and amber NEW row, beside a before and after pr_merge terminal |
-| keep-local-ai-private-from-cloud-ai | The same badge: to Windows the cloud AI and the local AI were one person, so both hang there signed in as ME, until the local AI gets a badge (and account) of its own | Three hanging ID badges on lanyards, two red ones leaning together as a pair and one straight green one, with the headline column on the left |
-| auto-mode-local-ai-harness | The question nobody reads anymore: the same Allow window again and again, and a short rule list that takes over the boring ones | Diagonal cascade of seven identical permission windows from dim to bright with a pointer on the last Allow button, headline and a four-row answers panel on the right |
+6. Get a cold read from `blog-cover-critic`, and fix what it misread.
