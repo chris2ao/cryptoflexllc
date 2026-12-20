@@ -440,11 +440,9 @@
     font-family: var(--font-body);
   }
 
-  /* Code -- JetBrains Mono. Not var(--font-mono): that is worked out on :root,
-     but next/font defines the font on <body>, so it is empty and code would
-     inherit the body serif. The utility names the font variable directly. */
+  /* Code -- JetBrains Mono */
   code, kbd, samp, pre {
-    @apply font-mono;
+    font-family: var(--font-mono);
     font-feature-settings: "liga" 1, "calt" 1;
   }
 
@@ -3033,7 +3031,7 @@ textarea.ed-comment-input {
   border-radius: var(--radius);
   padding: 1.25rem 1.5rem;
   overflow-x: auto;
-  @apply font-mono;
+  font-family: var(--font-mono);
   font-size: 0.8125rem;
   line-height: var(--leading-reading);
   tab-size: 2;
@@ -3066,7 +3064,7 @@ textarea.ed-comment-input {
   padding: 0.15em 0.4em;
   font-size: 0.875em;
   color: var(--primary);
-  @apply font-mono;
+  font-family: var(--font-mono);
   overflow-wrap: anywhere;
 }
 

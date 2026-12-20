@@ -105,10 +105,13 @@ export default function RootLayout({
   }));
 
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body
-        className={`${spaceGrotesk.variable} ${sourceSerif4.variable} ${jetbrainsMono.variable} font-sans antialiased min-h-dvh flex flex-col`}
-      >
+    // The font variables belong on <html>: Tailwind's --font-* tokens on :root read them.
+    <html
+      lang="en"
+      className={`dark ${spaceGrotesk.variable} ${sourceSerif4.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="font-sans antialiased min-h-dvh flex flex-col">
         {/* Prevent flash of wrong theme on page load */}
         <script
           dangerouslySetInnerHTML={{
