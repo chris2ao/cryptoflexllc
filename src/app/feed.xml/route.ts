@@ -7,6 +7,12 @@ import rehypeStringify from "rehype-stringify";
 import { BASE_URL } from "@/lib/constants";
 const OG_IMAGE = `${BASE_URL}/CFLogo.png`;
 
+// Each item carries the whole post, so the feed grows with every post and is
+// paid for in Fast Origin Transfer on each CDN miss. Older posts stay on /blog.
+const MAX_FEED_POSTS = 20;
+// A new deployment starts with an empty CDN cache, so new posts show up at once.
+const CDN_CACHE_SECONDS = 60 * 60 * 24;
+
 function escapeXml(str: string): string {
   return str
     .replace(/&/g, "&amp;")
@@ -44,7 +50,7 @@ async function markdownToHtml(markdown: string): Promise<string> {
 }
 
 export async function GET() {
-  const posts = getAllPosts();
+  const posts = getAllPosts().slice(0, MAX_FEED_POSTS);
 
   const items = await Promise.all(
     posts.map(async (post) => {
@@ -92,7 +98,7 @@ export async function GET() {
   return new Response(feed, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "s-maxage=3600, stale-while-revalidate",
+      "Cache-Control": `s-maxage=${CDN_CACHE_SECONDS}, stale-while-revalidate`,
     },
   });
 }
