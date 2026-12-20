@@ -855,35 +855,6 @@ curl -sL https://raw.githubusercontent.com/chris2ao/claude-code-config/master/ag
     repo: "chris2ao/claude-code-config",
   },
   {
-    id: "home-sync",
-    name: "Home Sync",
-    category: "agent",
-    description:
-      "Syncs ~/.claude/ directory with the canonical claude-code-config repository.",
-    summary:
-      "Keeps your home directory's .claude/ configuration in sync with the claude-code-config git repository. Detects local changes that need to be committed upstream and repo changes that need to be pulled down. Handles the bidirectional sync with conflict resolution prompts.",
-    tags: ["DevOps", "Configuration", "Git", "Automation"],
-    dependencies: [
-      "Claude Code CLI",
-      "Git",
-      "[home-sync.md](https://github.com/chris2ao/claude-code-config/blob/master/agents/home-sync.md)",
-    ],
-    integrationSteps: [
-      "Download [home-sync.md](https://github.com/chris2ao/claude-code-config/blob/master/agents/home-sync.md) to ~/.claude/agents/",
-      "Clone claude-code-config to a known path",
-      "Run periodically to keep configs in sync",
-    ],
-    codeSnippet: `# Install
-mkdir -p ~/.claude/agents
-curl -sL https://raw.githubusercontent.com/chris2ao/claude-code-config/master/agents/home-sync.md \\
-  -o ~/.claude/agents/home-sync.md
-
-# Sync home config with repo
-# Task(subagent_type="home-sync")`,
-    author: "Chris Johnson",
-    repo: "chris2ao/claude-code-config",
-  },
-  {
     id: "wrap-up-orchestrator",
     name: "Wrap-Up Orchestrator",
     category: "agent",
