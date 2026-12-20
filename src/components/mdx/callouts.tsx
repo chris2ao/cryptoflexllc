@@ -149,7 +149,7 @@ function Callout({
     >
       <div className="flex items-start gap-3">
         <style.Icon className={`mt-0.5 h-5 w-5 shrink-0 ${style.iconColor}`} />
-        <div>
+        <div className="min-w-0">
           <p className={`font-semibold ${style.iconColor} text-sm`}>
             {title ?? style.defaultTitle}
           </p>
