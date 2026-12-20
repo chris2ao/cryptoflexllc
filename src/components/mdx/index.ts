@@ -317,6 +317,23 @@ export {
   AdvisorEnablePathDiagram,
 } from "./diagrams-fable-advisor-claude-code";
 export {
+  LocalAiWhatStaysHomeDiagram,
+  LocalAiOpenByDefaultDiagram,
+  LocalAiEncryptionGapsDiagram,
+  LocalAiTwoAccountsDiagram,
+} from "./diagrams-keep-local-ai-private-from-cloud-ai";
+export {
+  LocalAiTwoChecksDiagram,
+  LocalAiTrialSwitchDeleteDiagram,
+  LocalAiTokenReachDiagram,
+  LocalAiPickYourLevelDiagram,
+} from "./diagrams-keep-local-ai-private-from-cloud-ai-setup";
+export {
+  LocalAutoModeWhyItAsksDiagram,
+  LocalAutoModeGuardDecisionDiagram,
+  LocalAutoModeThreeChoicesDiagram,
+} from "./diagrams-auto-mode-local-ai-harness";
+export {
   LogLakeCompilerFlowDiagram,
 } from "./diagrams-home-network-mission-control-dashboard-log-lake-panel";
 export {

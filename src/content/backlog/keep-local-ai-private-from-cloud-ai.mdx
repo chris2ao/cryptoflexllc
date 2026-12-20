@@ -1,0 +1,330 @@
+---
+title: 'Local AI Isn''t Private Until Your Other AI Tools Are Locked Out'
+date: '2026-12-20'
+description: >-
+  I run a local model so some chats never leave my PC. Then my cloud AI opened
+  those chats to test something. Here is what AI tools can read by default, why
+  encryption failed, and how a second Windows account fixed it.
+tags:
+  - Security
+  - AI Agents
+author: Chris Johnson
+readingTime: 17 min read
+featured: false
+series: Security Engineering
+seriesOrder: 16
+schemaType: TechArticle
+coverImage: /blog/keep-local-ai-private-from-cloud-ai/infographic.jpg
+coverImageAlt: >-
+  A dark cover for the Security Engineering post Local AI Isn't Private Until
+  Your Other AI Tools Are Locked Out. The headline sits on the left above the
+  line My cloud assistant opened my local model's chats, to Windows it was
+  allowed to, both of them were me. On the right hang three ID badges on
+  lanyards. The first two are red and lean against each other under the words
+  The same badge. One reads cloud AI, Claude Code, signed in as ME, opens the
+  chats. The other reads local AI before, model on my PC, signed in as ME too,
+  chats wide open. The third badge is green and hangs straight under the words
+  Its own badge. It reads local AI now, signed in as local-ai, its own Windows
+  account, others refused.
+---
+
+I asked my regular Claude Code to build a safety check for my local AI. To test it on real work, it opened the local AI's chat logs and pulled 1,294 recorded actions out of them. That's a sensible way to test a safety check. Those were also the chats I'd set up a local model to keep to myself.
+
+Nothing was hacked and no rule was broken. I hadn't said those files were off limits, and nothing on the PC was in the way. Both tools ran under my Windows account, so to Windows they were both just me.
+
+What worked in the end was a Windows account of its own for the local AI. Getting there took one fix that didn't hold, and private repos turned out to need a lock of their own on GitHub.
+
+## Why Bother With a Local Model
+
+My local setup is Claude Code talking to a Qwen4 model on my own graphics card instead of a model in the cloud. I run it because some work shouldn't leave the house.
+
+I build small apps for my own life, for things like finances and family history. I'd rather not send either to a company, however good its policy is.
+
+Security work is the other clear case. Think about what you'd paste into a chat during an investigation: firewall logs, packet captures, a config full of internal hostnames, a finding nobody has patched yet. A client contract may not allow any of that to reach a third party. With a local model, the question of who else received it has a short answer.
+
+<LocalAiWhatStaysHomeDiagram />
+
+None of this makes cloud tools bad. This site was built with one. I just want to decide which work goes where, and have the computer hold me to it.
+
+<Info title="What is a local model?">
+An AI model that runs on your own hardware. You download the model file once, start a small server program on your computer, and your chat tool sends its questions there instead of to a company's servers. The answers never need the internet.
+</Info>
+
+## What Your Other AI Tools Can Read
+
+A coding assistant reads files. That's the job. The surprise is how far that reach goes when you haven't changed any settings.
+
+<LocalAiOpenByDefaultDiagram />
+
+Claude Code [stores session transcripts in plain text](https://code.claude.com/docs/en/data-usage) under `~/.claude/projects/`, for 30 days by default. Codex [keeps its own under `~/.codex`](https://learn.chatgpt.com/docs/config-file/config-advanced). LM Studio [saves chats](https://lmstudio.ai/docs/app/basics/chat) in `.lmstudio\conversations` in your user folder. They're ordinary files, and any program running as you can open them.
+
+So can the other assistants. In auto mode, which is now where new terminal and VS Code sessions start, Claude Code [reads files outside your project without asking](https://code.claude.com/docs/en/permission-modes). Codex limits where it can write, but OpenAI's own write-up of the sandbox says that "[sensitive files elsewhere on the machine may also remain readable](https://openai.com/index/inside-the-codex-sandbox/)".
+
+Whatever a cloud tool reads becomes part of the conversation, and the conversation goes to the provider. There's no other way for a cloud model to see it. So the private chat you had with a local model on Tuesday can end up in a cloud request on Wednesday, because an assistant was being thorough.
+
+<Info title="What is a session transcript?">
+The saved record of a chat with an AI tool. It holds more than your questions and the answers: every command the assistant ran, what came back, and often the full text of files it opened. If you worked on your budget with a local model, the numbers are in there.
+</Info>
+
+Want to see your own exposure? This counts the files in three common places and opens none of them:
+
+```powershell
+$places = "$HOME\.claude\projects", "$HOME\.codex\sessions", "$HOME\.lmstudio\conversations"
+foreach ($p in $places) {
+  if (-not (Test-Path $p)) { "none      $p"; continue }
+  $files = @(Get-ChildItem $p -Recurse -File -ErrorAction SilentlyContinue)
+  "{0,-9} {1}" -f $files.Count, $p
+}
+```
+
+My PC answered with 2,428 files for Claude Code and 33 for Codex. Any program I start could open them.
+
+### The Settings That Help
+
+Both tools have a setting for this, and they're worth the two minutes. In Claude Code, [this one](https://code.claude.com/docs/en/settings-reference) goes into `~/.claude/settings.json`:
+
+```json
+{
+  "permissions": {
+    "blockReadsOutsideWorkingDirectories": true
+  }
+}
+```
+
+The file tools then refuse anything outside the folder you're working in. Shell commands aren't refused the same way, so a script that opens files by itself can still get there.
+
+Codex has [permission profiles](https://learn.chatgpt.com/docs/permissions), in beta as I write this. This one in `~/.codex/config.toml` denies the whole disk, then allows the workspace and the minimum Codex needs to run. Remove an older `sandbox_mode` line if you have one, because Codex follows that instead:
+
+```toml
+default_permissions = "workspace-only"
+
+[permissions.workspace-only]
+extends = ":workspace"
+
+[permissions.workspace-only.filesystem]
+":root" = "deny"
+":minimal" = "read"
+```
+
+<Warning title="These settings live inside the tool they limit">
+Turn them on, they stop the everyday case. But the tool enforces its own limit, under an account that's still allowed to open the files. I wanted a refusal from something that doesn't care which AI is asking, or why.
+</Warning>
+
+## The Fix I Built First
+
+My first idea was encryption. If the transcripts are scrambled, who cares who opens them?
+
+I had Claude build it. A password unlocked a key, a background watcher sealed the active chat every 30 seconds, and the old chats were encrypted on disk. It sounded complete. Then I asked for a second look at what it actually covered.
+
+<LocalAiEncryptionGapsDiagram />
+
+The newest lines sat in plain text until the watcher came around. Tool outputs and the copies Claude Code keeps of files it edits weren't covered at all. A sealed chat couldn't be resumed until something unsealed it. And the first real start failed without a word, which is about the worst thing a lock can do.
+
+The real problem was simpler than any of those. The local Claude and the cloud Claude ran as the same Windows user. Anything the first one could unlock, the second one could reach too. I'd hidden a key from someone who shared my pockets.
+
+## Use the Wall Windows Already Has
+
+I went back and compared four ways to do this.
+
+| Option | What it gives you | What it costs |
+|---|---|---|
+| Repair the encryption | Old chats sealed | Still one Windows user, still a window of plain text |
+| A locked drive for the chats | Closed when I'm not working | Open to every program while I am |
+| Keep no transcripts | Nothing to read later | No resume, no rewind, no history |
+| A separate Windows account | Windows refuses everyone else | Most work to set up |
+
+The separate account was the most work and the only one that held up while I was using it. Windows has kept the files of two people on one PC apart for decades. I just had to make the local AI a different person.
+
+<LocalAiTwoAccountsDiagram />
+
+It's a standard account, not an administrator. I type its password when I start the local AI, and nothing stores it. The model server, the editor, the terminal and Claude Code all run as that account, so the chats, tool outputs, file copies, temp files and logs land in its user folder. Claude Code itself needed no change.
+
+My projects stayed in a shared folder, because I want both assistants to work on most of them. That's a choice with a price, and I'll come back to it.
+
+<Info title="Why not just ask the cloud tool to stay out?">
+You can, in a CLAUDE.md or AGENTS.md file, and it's worth doing. It's still a request to a model. A Windows account is a rule the operating system checks on every open, for every program.
+</Info>
+
+### A Minimal Version You Can Build Tonight
+
+Mine has a launcher, an icon and a lot of checks. You don't need those to get the main benefit. I boiled this down from my own scripts and haven't run it as a setup of its own, so do the test in the next section before you trust it. From a PowerShell window opened as administrator:
+
+```powershell
+$password = Read-Host -AsSecureString "Password for the new account"
+New-LocalUser -Name "local-ai" -Password $password -PasswordNeverExpires
+Add-LocalGroupMember -SID "S-1-5-32-545" -Member "local-ai"   # the normal Users group
+```
+
+Then lock your screen, pick **Switch user**, sign in as `local-ai`, and install your local AI there. Its chats now live in a user folder that belongs to the new account. Don't click into that folder to check. The next section does it without changing anything, and it explains why clicking is a bad idea.
+
+Keep shared projects outside both user folders, in something like `C:\Projects`. On a standard Windows install both accounts can write there. Then two things can trip you up. Git refuses to work in a repo another account owns until you tell it the folder is fine:
+
+```powershell
+git config --global --add safe.directory "C:/Projects/my-app"
+```
+
+And programs you installed "just for me" aren't visible to the second account. Either install them again over there, or install them for all users.
+
+## Prove It's Closed
+
+I don't trust a lock I haven't pulled on. This function tries to open each path and tells you what Windows said. Run it as your everyday account, in a normal window, because an administrator window is allowed in almost everywhere:
+
+```powershell
+function Test-Closed {
+  param([string[]]$Path)
+  foreach ($p in $Path) {
+    $problem = $null
+    # A folder has to be opened as a folder and a file as a file.
+    # The wrong kind is always refused, and that would look like a lock.
+    try { [IO.Directory]::GetFileSystemEntries($p) | Out-Null; "OPEN      $p"; continue }
+    catch { $problem = $_.Exception.GetBaseException() }
+    if ($problem -is [IO.IOException]) {
+      try { [IO.File]::Open($p, 'Open', 'Read', 'ReadWrite').Dispose(); "OPEN      $p"; continue }
+      catch { $problem = $_.Exception.GetBaseException() }
+    }
+    if ($problem -is [UnauthorizedAccessException]) { "refused   $p" }
+    else { "UNCLEAR   $p  ($($problem.GetType().Name))" }
+  }
+}
+```
+
+That comment in the middle is there because I got it wrong the first time. If you open a folder as though it were a file, Windows says "access denied" every time, locked or not. My first check was counting that as a pass.
+
+Here's a run against a throwaway folder I locked for this post:
+
+```text
+refused   C:\Test\locked
+refused   C:\Test\locked\chats
+refused   C:\Test\locked\chats\closed.txt
+OPEN      C:\Test\locked\chats\open.txt
+UNCLEAR   C:\Test\locked\chats\not-there.txt  (FileNotFoundException)
+```
+
+Look at the fourth line. The folder is closed, the folder inside it is closed, and one file in there still opens. A file can carry its own permission, and Windows will honor it for anyone who knows the full path. A locked folder tells you less than you'd think.
+
+There's a second way a lock quietly opens, and you may have done it yourself. When you click on another account's folder, Explorer offers a **Continue** button. Press it and Windows adds you to that folder's access list for good. Two old account folders on my PC turned out to be open to me that way.
+
+<Stop title="Never press Continue on the private folder">
+It looks like a one-time peek. It's a permanent change to who may open the folder, and your everyday AI tools get the same access you just gave yourself.
+</Stop>
+
+So my setup checks itself at every start, from both sides.
+
+<LocalAiTwoChecksDiagram />
+
+The check from outside runs as my normal account and has to be refused everywhere. The check from inside runs as the new account, which can see the permissions of its own files, and looks for any file that lets somebody else in. If either finds something, the local AI doesn't start, and it tells me which file.
+
+You can run the inside check by hand. Signed in as the new account:
+
+```powershell
+$me = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$fine = $me, 'S-1-5-18', 'S-1-5-32-544', 'S-1-3-0', 'S-1-3-4'   # me, Windows, administrators, owner
+Get-ChildItem $HOME -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object {
+  $file = $_.FullName
+  $rules = (Get-Acl -LiteralPath $file).GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])
+  foreach ($rule in $rules) {
+    $who = $rule.IdentityReference.Value
+    if ($rule.AccessControlType -eq 'Allow' -and $who -notin $fine -and $who -notlike 'S-1-15-*') { "$file  ->  $who" }
+  }
+}
+```
+
+No output is the good result. The `S-1-15` entries it skips belong to Windows' app sandboxes.
+
+## The Side Doors
+
+Files were the part I'd planned for. Three other things turned up once I started looking for ways around my own lock.
+
+### The Command Diary
+
+Windows PowerShell writes the command line it was started with into an event log, and every signed-in account may read that log. So my everyday account could have read what the local model ran without opening one private file. You can see yours with `Get-WinEvent -LogName 'Windows PowerShell' -MaxEvents 5 | Format-List Message`. I used Windows' `wevtutil` to change who may read it, and on my PC that's now only administrators. This one needs doing with Switch user too.
+
+### One Sign-In, Two Accounts
+
+I wanted one icon on my normal desktop, so mine asks for the other account's password and opens the windows right there. Windows puts a program started that way into the sign-in session of whoever started it. Files stayed closed, but a program in my everyday account could open the memory of the local AI's programs, or stop them. When I tested it with a real VS Code, 12 of its 15 programs let my everyday account in. A small change to the permissions they start with took that to zero.
+
+<Tip title="Switch user skips this problem">
+If you sign in to the second account through Switch user, as in the minimal version above, it gets a sign-in session of its own. You give up having both on one desktop, and you don't need any of my extra code.
+</Tip>
+
+### A Talkative Model Server
+
+The model server had a status page. It showed the requests it was working on to any program on the PC that asked. I switched it off. If you run llama.cpp, the option is `--no-slots`.
+
+## Try It With Fake Secrets First
+
+I didn't move anything real until the whole thing had worked with a made-up project and made-up chats. Before building, I wrote down what "done" meant, as things I could watch happen: every private place refuses my everyday account, also while the local AI is open. A chat can be closed, resumed and rewound. And a file planted on purpose with the wrong permission gets found and stops the start.
+
+<LocalAiTrialSwitchDeleteDiagram />
+
+The planted file matters most to me. A check that has never failed might not be checking anything.
+
+The trial also found what no test had. I clicked the new icon and nothing happened. The password prompt had opened behind my other windows, with no button in the taskbar. All the tests were green, because every one of them stopped just before the prompt.
+
+Then came a security review of the finished trial, by a separate agent that hadn't written any of it. It found nine things. The worst was a script the local model could change, which setup would later run with administrator rights. I'd built a wall between two accounts and left a ladder against it.
+
+After that the move was almost boring. Settings and two search keys went over to the new account. The chats didn't. I worked with it, said it was good, and a script listed every old copy with counts and sizes, waited for me to type yes, and deleted them. The list had 58 places on it: transcripts, file copies, tool outputs, an old backup, editor data, logs.
+
+<Security title="Deleting is part of the job">
+A new lock does nothing for the copies already lying around. Look for backups, sync folders and temp folders before you call it finished, and keep in mind that a deleted file can be recoverable for a while.
+</Security>
+
+## Your Private Repos Are a Separate Door
+
+Everything so far protects files on the PC. A private repo has a second way in, through GitHub, and your assistant probably has the key.
+
+Most of us ran `gh auth login` once and forgot about it. That sign-in asks for the `repo` scope, and the [manual says](https://cli.github.com/manual/gh_auth_login) the minimum set can't be reduced. A token like that [reaches every repository you can reach](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens). Check yours:
+
+```powershell
+gh auth status
+```
+
+If the scopes line says `repo`, then any assistant that can run `gh` can read any private repo you own, including ones that were never cloned to this machine. Mine said `repo` when I ran it for this post, so this section is homework for me too.
+
+<LocalAiTokenReachDiagram />
+
+The fix is a fine-grained token, which you limit to the repos you pick. I haven't switched yet, so these steps come from the GitHub and `gh` documentation and not from my own run:
+
+1. On GitHub, go to **Settings**, **Developer settings**, **Personal access tokens**, **Fine-grained tokens**, and generate a new one.
+2. Under repository access, choose **Only select repositories** and pick the ones your AI tools should work on.
+3. Grant the few permissions you need. Contents and Pull requests cover most coding work. Set an expiry date.
+4. Give it to `gh` through the `GH_TOKEN` environment variable, which wins over any saved sign-in.
+5. Run `gh auth logout` in the account your AI tools use, so the broad sign-in isn't sitting there as a fallback.
+
+Then pull on this lock too. Ask for a private repo you left out, and it should fail:
+
+```powershell
+gh repo view your-name/a-repo-you-left-out
+```
+
+`gh` isn't the only key on the ring. An SSH key on your GitHub account, the password manager that comes with Git for Windows and a GitHub MCP server each have their own access, so look at all of them.
+
+<Warning title="Cloud sessions have their own switch">
+Claude Code in the cloud [can connect in two ways](https://code.claude.com/docs/en/claude-code-on-the-web). The GitHub App reaches the private repos you install it on. With `/web-setup`, a cloud session can work in any repo your `gh` token can reach. For Codex in the cloud, pick the repositories in the [environment settings](https://learn.chatgpt.com/docs/environments/cloud-environments) and turn on the limit for Git access where it's offered.
+</Warning>
+
+A token does nothing for a private repo that's already cloned into a shared projects folder. That copy is a normal file on your disk. If a cloud tool shouldn't read it, clone it inside the second account and nowhere else.
+
+## What This Doesn't Stop
+
+My everyday account can't open the local AI's files. That's the claim, and it's a narrow one.
+
+A tool that takes screenshots sees the local AI's window if it's open on the same desktop. The clipboard is shared. Anything the local AI writes into a shared project is readable there, notes and plans included. If I approve an administrator prompt for my cloud assistant, it can open everything. And because both accounts work in the same projects, each can change a file the other will run later, so this keeps honest tools out and won't stop an attacker who's already on the PC.
+
+Someone holding the disk itself is another problem again. That one needs full disk encryption, which a second account doesn't give you.
+
+I also only built this on Windows. A second user is the same idea on a Mac or on Linux, but I haven't tested one there.
+
+## Where I'd Start
+
+Flip the two settings tonight, whether or not you run a local model. If you have private repos, scope the token next. The second account is worth the work once a local model holds something you'd never paste into a cloud chat.
+
+<LocalAiPickYourLevelDiagram />
+
+If you're building AI features into an app of your own, that's a different problem, and I wrote about it in [the post on securing the models inside CryptoFlix](/blog/securing-local-ai-cryptoflix).
+
+## Lessons Learned
+
+I started by protecting the files, and I should have started by asking who Windows thinks is opening them. As long as two programs run as the same user, a lock between them is only as good as the place you hid the key. The other thing I'd tell myself is to distrust the word "denied" until I've seen the same test say "open" on something I left open on purpose.
+
+Day to day there isn't much to see. I click an icon, type a password, and work on my finance app with a model running on my own graphics card. In the other window the cloud one is helping with this blog, and if it goes looking for that chat, Windows tells it no.

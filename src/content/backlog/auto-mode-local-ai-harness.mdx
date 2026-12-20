@@ -1,0 +1,147 @@
+---
+title: 'Auto Mode for a Local AI Harness, Without a Cloud Reviewer'
+date: '2026-12-20'
+description: >-
+  Claude Code's auto mode needs a second model to review each action, and my
+  local model server doesn't have one. I built a small rule-based guard instead,
+  with three modes and a short list of things it always asks about.
+tags:
+  - AI Agents
+  - Claude Code
+author: Chris Johnson
+readingTime: 7 min read
+featured: false
+series: Quick Tips
+seriesOrder: 6
+schemaType: HowTo
+coverImage: /blog/auto-mode-local-ai-harness/infographic.jpg
+coverImageAlt: >-
+  A dark cover for the Quick Tips post on auto mode for a local AI harness. On
+  the left, seven identical permission windows cascade from dim to bright, and
+  a mouse pointer clicks Allow on the last one, which asks Allow this for the
+  command git commit. On the right is the headline with the line The built-in
+  one needs a reviewer in the cloud, a small set of rules on my own PC answers
+  the boring questions instead. Below it a green panel lists four commands and
+  their answers: npm test runs, git commit runs, git push asks me, and format d
+  always asks.
+---
+
+I run Claude Code on a local model, and I'd clicked **Allow** hundreds of times. Run the tests? Allow. Edit this file? Allow. After that many, you stop reading the question, which makes the whole exercise pointless.
+
+Auto mode is supposed to fix exactly that. Mine was on, and it asked me anyway.
+
+## Why the Built-In Auto Mode Couldn't Help
+
+Auto mode isn't a switch that skips questions. It [hands actions that need a check to a second model](https://code.claude.com/docs/en/permission-modes), a reviewer, which decides whether the action fits what you asked for. The reviewer is a Claude model, and the feature expects your main model to be one too.
+
+<LocalAutoModeWhyItAsksDiagram />
+
+My setup is a Qwen4 model on my own graphics card, so there's no reviewer to call. Claude Code told me its safety check doesn't run for this session and turned the actions it would have checked into questions for me. I think that's the right way for it to fail. It's just a lot of clicking.
+
+I'd made it worse myself, too. My settings had about 70 rules that say "always ask" for a kind of command, and those ask in every mode.
+
+<Info title="What is a harness?">
+The program around a model that lets it do things: read files, run commands, edit code, ask for permission. Claude Code is one. You can point it at a model on your own machine, and the harness keeps working, minus the parts that depend on the company's servers.
+</Info>
+
+## Could the Local Model Review Itself?
+
+There's a setting that picks which model does the reviewing, so you could try aiming it at the local one. I didn't, for two reasons.
+
+My server handles one request at a time and keeps the current conversation in memory. Every review would push that conversation out, and loading a long one again takes a while. I also didn't love the idea of a model grading its own commands. If a poisoned web page talks it into something, I wouldn't count on the same model to object.
+
+So I went the boring way: plain rules, no model.
+
+## The Guard
+
+It's a small Claude Code add-on. It hooks into the moment after Claude Code's own rules have run and before you'd see a question. Then it reads the command and gives one of four answers.
+
+<LocalAutoModeGuardDecisionDiagram />
+
+| Answer | Meaning | Example |
+|---|---|---|
+| OK | Everyday work in my projects | Edits, tests, builds, commits |
+| Danger | Hard to undo, or leaves the PC | Deleting a folder, `git push`, installing something |
+| Unknown | It can't tell what this would do | A folder name that's only known once it runs |
+| Always | Would wreck the PC or switch off the guard | Formatting a disk, editing the guard's files |
+
+OK runs. The rest ask, with a reason that starts with "Guard:". Commands on my blocked list stay blocked, whatever the guard thinks. And if the guard crashes or doesn't load, Claude Code's own questions come back, so a broken guard means more clicking, not less checking.
+
+Every real command I measured was judged in under 40 milliseconds. Nothing leaves the machine.
+
+<Tip title="You can start with a plain hook">
+You don't need an add-on to try this. A [`PreToolUse` hook](https://code.claude.com/docs/en/hooks-guide) is a script that gets the command before it runs and can answer `allow`, `ask` or `deny`. If it returns nothing, Claude Code's normal rules and questions apply, which is a good default for anything your script doesn't recognize.
+</Tip>
+
+Here's the smallest useful version of that script, in Python. It lets a few exact commands through and stays out of everything else:
+
+```python
+import json, sys
+
+ROUTINE = {"git status", "git diff", "git log --oneline -20", "npm test", "pytest"}
+
+call = json.load(sys.stdin)
+command = call.get("tool_input", {}).get("command", "").strip()
+
+if command in ROUTINE:
+    print(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": "allow",
+        "permissionDecisionReason": "routine command",
+    }}))
+```
+
+Save it as `routine.py` in `~/.claude/hooks/` and point Claude Code at it in `~/.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "python \"$HOME/.claude/hooks/routine.py\"" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Keep the list exact. My first draft for this post allowed any options after a known command, and `git log --output=notes.txt` sailed through, which writes a file. A `pytest` option that uploads your test results to a public site got through too.
+
+## Three Modes, Picked at the Start
+
+Sometimes I want to watch every step. Sometimes I want it to rip. So the launcher asks, each time I open a project.
+
+<LocalAutoModeThreeChoicesDiagram />
+
+The default is auto with the safety guard. Under the hood that's Claude Code's "accept edits" mode plus the guard, so don't go looking for the real auto mode in there. "Ask me" is for code I don't trust yet.
+
+"Allow everything" lasts for one start. The launcher never remembers it, and in VS Code the window gets a red title bar. It still stops before wiping a drive, my projects folder or my home folder, formatting a disk, or touching the guard.
+
+<Warning title="It's a seat belt">
+The guard reads the command. It doesn't read what a script does. If the model writes a test file and then runs the tests, whatever is in that file runs too. Allow rules you wrote yourself win over it, too. It protects me from mistakes and from some planted instructions, and it won't contain something hostile.
+</Warning>
+
+## What Testing It Taught Me
+
+I wrote 458 tricky commands to see what would slip past. The first version let 66 of them through. They were hiding in here-documents, in `find -exec`, and in spellings like `Remove-Item -Recurse:$true`. All of those ask now.
+
+The worst hole wasn't a command at all. A project can carry its own Claude Code settings, and one line in that file was enough to switch the guard off. I tried it with the real program and it worked. So a repo you download could take the safety net away the moment you open it. The launcher now reads those settings first, and it won't start either hands-off mode in a project that tries.
+
+My favorite small one is this:
+
+```bash
+cd build; rm -rf *
+```
+
+If `build` doesn't exist, the `cd` fails, and the delete runs in the folder you were already in. People make that mistake too. The guard asks.
+
+False alarms mattered just as much. An early version saw the words `import requests` in a file I was editing and asked because it "uses the network". Every needless question pulls you back toward clicking without reading, so I had the guard judge 1,294 recorded actions from earlier sessions, without running any of them again. It would have asked 11 times.
+
+## Worth It?
+
+For me, yes. If you run a model in the cloud, use the auto mode that's already there. If you run one locally and you're sick of clicking, start with the little hook, keep a list of what still annoys you, and grow it from there.
+
+A guard like this decides what a model may do. What other tools may read is a separate problem, and I wrote that one up in [the post on locking my other AI tools out of my local chats](/blog/keep-local-ai-private-from-cloud-ai).
