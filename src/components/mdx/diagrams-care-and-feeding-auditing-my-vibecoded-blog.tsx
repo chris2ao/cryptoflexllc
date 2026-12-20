@@ -668,7 +668,7 @@ const SL_CSS = motionCss(SL_CYCLE, SL_ANIMS);
 /**
  * Three lanes on one shared date axis: the GitHub CI check was red,
  * Vercel deployed every commit regardless, and the live diagrams showed
- * error boxes behind green builds. None of the three raised an alert.
+ * error boxes behind green deploys. None of the three raised an alert.
  */
 export function SignalLanesDiagram({ caption }: DiagramProps) {
   const axis = [
@@ -680,7 +680,7 @@ export function SignalLanesDiagram({ caption }: DiagramProps) {
     <DiagramLightbox
       caption={
         caption ??
-        "Signals that never reached me. GitHub CI was red from November 28 to December 13, Vercel deployed every commit anyway, and the diagrams showed error boxes behind green builds from at least November 26. Nothing sent an alert, so each one was found by looking."
+        "Signals that never reached me. GitHub CI was red from November 28 to December 13, Vercel deployed every commit anyway, and the diagrams showed error boxes behind green deploys from at least November 26. Nothing sent an alert, so each one was found by looking."
       }
     >
       <EditorialFrame
@@ -752,7 +752,7 @@ export function SignalLanesDiagram({ caption }: DiagramProps) {
             h={44}
             accent="red"
             align="left"
-            title="Red error boxes behind green builds"
+            title="Red error boxes behind green deploys"
             titleSize={16}
           />
         </g>
