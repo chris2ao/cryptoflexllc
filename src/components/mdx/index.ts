@@ -367,3 +367,10 @@ export {
   HermesMergeTimeoutBugDiagram,
   HermesWhoCanDoWhatDiagram,
 } from "./diagrams-hermes-deployment-part-4-the-night-shift-clocks-in-gate";
+export {
+  QwenMuseMoeVsDenseDiagram,
+  QwenMuseRaceDiagram,
+  QwenMuseNinetyLineDiagram,
+  QwenMuseSwitchSequenceDiagram,
+  QwenMuseTaskPointsDiagram,
+} from "./diagrams-qwen4-vs-muse-glimmer-local-ai-test";

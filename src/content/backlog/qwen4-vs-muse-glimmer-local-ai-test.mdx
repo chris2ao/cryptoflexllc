@@ -1,0 +1,319 @@
+---
+title: "Qwen4 35B vs Muse Glimmer 1.5: I Tested Both on My Mac Studio and Kept Both"
+date: "2026-12-23"
+description: "I tested Qwen4 35B against Muse Glimmer 1.5 on my Mac Studio to pick a model for my developer agent. Neither passed my own rule for a clear winner, so I kept both and built a switch."
+tags:
+  - Home Lab
+  - AI Agents
+author: "Chris Johnson"
+readingTime: "18 min read"
+featured: false
+series: Home AI Lab
+seriesOrder: 2
+schemaType: TechArticle
+coverImage: /blog/qwen4-vs-muse-glimmer-local-ai-test/infographic.jpg
+coverImageAlt: "Illustrated cover for Home AI Lab Part 2 with the headline Two AI models, one coding job: the faster writer finished second, and the line Neither one did enough to be named the winner. On the left, an amber robot labelled Qwen4 sweats and types on a typewriter at a wooden desk while a long ribbon of paper loops down into a heap: it writes about two and a half times as fast, but wrote about four times as much. In the middle, a two-way lever switch marked Qwen4 and Muse sits under the words So I kept both, with the Muse light on. On the right, a calm blue robot labelled Muse Glimmer places a few pages into a tray on a counter marked Hand In, next to a stopwatch: it writes slower, but finished the tougher coding in a quarter less time. Three questions run below: How close was the contest? Which model gets which job? What happens when you flip the switch?"
+---
+
+Qwen4 35B writes about two and a half times as fast as Muse Glimmer 1.5 on my Mac Studio. Muse still finished my harder coding runs in a quarter less time. I set out to pick one model for my developer agent, and two tests later I'm keeping both.
+
+The developer agent is Dave. He lives in my Hermes setup and works through tickets. He writes code in a Docker sandbox (a walled-off box on the Mac where his commands run) and opens pull requests. Unlike a cloud assistant, he runs on a model that sits on the Mac itself. [Part 1](/blog/hermes-deployment-part-1-research-that-changed-the-plan) and [Part 2](/blog/hermes-deployment-part-2-building-the-night-shift) of the Hermes series cover how he got there, and [Home AI Lab #1](/blog/mac-mini-to-mac-studio-migration) covers how I got the Mac.
+
+## Why I Went Looking
+
+Dave had been running on Qwen4-35B-A3B Heretic v3, which won a bake-off on December 14. On December 22 I ran a research pass to find out whether anything better would fit under a limit of 50 GB of memory. That's 46.6 GiB, the slightly bigger unit computers like to count in. About 424 items were fact-checked along the way.
+
+The best challenger was Muse Glimmer 1.5 30B, which Meta had released on December 18. It stood out for one practical reason: a benchmarking outfit called Artificial Analysis had tested the original Muse and the original Qwen4 the same way. These are [their published scores](https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5), so none of them are mine.
+
+| Published by Artificial Analysis (originals, full precision) | Muse Glimmer 1.5 | Qwen4 35B |
+|---|---|---|
+| Terminal-Bench 4.1 (tasks done in a command line) | 34.8% | 21.2% |
+| FrontierCode 2.0 (coding) | 26.2% | 16.1% |
+
+That looks like an easy call. The catch is that the lead rested on one lab, and the research said so. These are also scores for the full-size originals. I'd be running smaller, edited files. I wanted to see what happened on my own desk.
+
+## My Test Machine
+
+| Part | What I used |
+|---|---|
+| Computer | Mac Studio, Apple M5 Ultra |
+| CPU | 30 cores (10 Super, 20 Performance) |
+| GPU | 64 cores |
+| Memory | 96 GB |
+| Operating system | macOS 27.3 (checked December 23) |
+| Engine | [Splash](https://github.com/incoai/splash) 1.9.1, made for Apple chips |
+| Agent program | Hermes v1.0.6, reasoning effort high |
+
+<Info title="What Is an Engine?">
+The model is what was learned during training. The engine is the program that loads the model file, keeps it in memory and writes the answers. The agent program (Hermes here) sits on top and lets the model use tools such as a terminal or a file editor.
+</Info>
+
+Muse needs Splash 1.9 or later. My live server was still on 1.8.1, so the engine had to move up before Muse could run at all.
+
+My dashboard also has a Hardware page, and it shows what the Mac does all day. The charts below cover six hours of ordinary work. They weren't recorded during the tests.
+
+![Four charts from the dashboard Hardware page over 6 hours of ordinary work, not recorded during the tests: graphics chip busy, graphics memory peaking at 49 GB, chip power peaking at 143 W, and graphics chip temperature peaking at 81 degrees Celsius.](/blog/qwen4-vs-muse-glimmer-local-ai-test/hardware-page-six-hours.png)
+
+## The Two Models
+
+A few terms first. A **token** is the chunk of text a model reads or writes, usually a word or a piece of one. **Parameters** are the learned numbers inside the model, and "35B" means about 35 billion of them.
+
+The table uses three more. **Mixture of experts** means only part of the model works on each word. **Dense** means all of it does. A **draft model** is a small helper that guesses ahead so the big one can answer sooner.
+
+| | Qwen4 35B | Muse Glimmer 1.5 |
+|---|---|---|
+| Made by | Qwen team, Alibaba | Meta Superintelligence Labs |
+| Edited version by | OS-Software (Heretic v3) | synthetic0x (Heretic) |
+| Design | Mixture of experts, about 3 billion of 35 billion parameters active per token | Dense, about 29.6 billion, all used for every token, 52 layers |
+| Compression | 5-bit (UD-Q5_K_XL) | 6-bit (Q6_K) |
+| Files | 27.84 GB model plus 15.36 GB lookup table that stays on the SSD | 22.87 GB |
+| Draft model | DFlash2, 0.79 GB | Muse Glimmer 1.5 assistant, 5.54 GB |
+| Sampling settings | temperature 1.0, top_p 0.95, top_k 20 | temperature 1.0, top_p 0.95, top_k 64 |
+| Licence | Apache 2.0 | Apache 2.0 plus Meta's usage policy |
+| Memory limit I run now (whole server) | 36 GiB | 46 GiB |
+
+The sampling settings control how much variety the model allows itself when it picks the next token.
+
+<Info title="What Is Quantization?">
+Quantization stores each of the model's numbers in fewer bits so the file gets smaller and fits in memory. A 5-bit or 6-bit file gives up some precision compared with the original. That's one reason published scores for the originals don't carry over automatically.
+</Info>
+
+### Where the Files Came From
+
+Everything came from Hugging Face, the usual place to download open models. A revision is the exact version of a download page, so you can fetch the same bytes I did.
+
+- Qwen4 model: [OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF](https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF), revision `a31d2884817f3a887bf3df014d9ac4106a287b18`
+- Qwen4 draft: [incoai/Qwen4-35B-A3B-DFlash2](https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2), revision `c5a9152602aa9af9165e518f1df3aa09688217fe`
+- Muse model: [synthetic0x/Muse-Glimmer-1.5-30B-Heretic-GGUF](https://huggingface.co/synthetic0x/Muse-Glimmer-1.5-30B-Heretic-GGUF), revision `80365b3aefedb605a56026973f8fdb8c0263517e`
+- Muse draft: [meta-models/Muse-Glimmer-1.5-30B-assistant](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-assistant), revision `f8417c127ef82fd30337acd210ea2a89c9f9f65c`
+
+I checked every model file against a SHA-256 checksum, a fingerprint that changes if even one byte of the file differs.
+
+<Warning title="These Are Edited Models">
+Both files had most of their refusals removed with a tool called Heretic. Meta's usage policy forbids removing safety measures, and whether that binds someone using this file on top of Apache 2.0 isn't settled. I decided to go ahead. Read the licence and policy yourself before you do. I didn't measure the unedited originals, so your results with them may differ.
+</Warning>
+
+## How Each One Works
+
+The two designs spend their parameters very differently. Qwen4 picks a few of them for each word, while Muse runs the whole lot. You'll see that choice again in the speed numbers.
+
+### Qwen4: A Workshop of Specialists
+
+My dashboard explains it this way: think of a workshop with 35 specialists where only 3 work on each word. A small part inside the model picks the ones that fit. That design is the mixture of experts, and it's why Qwen4 writes fast for its size. The model holds about 35 billion numbers but only uses about 3 billion for any one token.
+
+Qwen4 also carries a large lookup table of common word sequences. The engine reads it from the SSD instead of holding it in memory.
+
+### Muse: Everybody Works on Every Word
+
+Muse is dense, so all of it runs for every token. That's about 29.6 billion numbers each time. It's slower even though it's the smaller model.
+
+It does save effort in one place. A layer is one of the stacked steps a token passes through, and Muse has 52 of them. Three out of every four look only at the last 2,048 tokens. Every fourth one looks at everything.
+
+<QwenMuseMoeVsDenseDiagram />
+
+### The Draft Model Trick
+
+Both use a draft model. The small helper guesses the next few tokens, and the big model checks all the guesses at once. It keeps the ones it agrees with. You get the same answer, sooner.
+
+![Two How it works panels from the dashboard. Qwen4 35B, a mixture of experts, lights 3 of 35 squares for each word. Muse Glimmer 1.5, a dense model, lights every square. The text under each explains its design and draft model in plain words.](/blog/qwen4-vs-muse-glimmer-local-ai-test/how-each-model-works.png)
+
+## The Setup You Can Repeat
+
+Only one model was in memory at a time, and both got the same tasks and limits. These are the server flags from my test kit, used for both:
+
+```text
+--offline --host 127.0.0.1 --language-only
+--max-context 128K --max-memory 43G --idle-release off
+--max-concurrent-requests 1 --strict-thinking auto
+```
+
+Each contender also gets its own `--model`, `--served-model-name` and `--draft-model`. The host address keeps the server reachable from that Mac only, and the server handles one request at a time.
+
+<Info title="What Is Context?">
+Context is everything the model can see at once: the instructions, the files it has read, the conversation and its own thinking. It's measured in tokens. The tests ran at 128K, which is 131,072 tokens.
+</Info>
+
+How do you stop a test from quietly favoring one side? Every coding run got a new Hermes home, a new copy of the repo and a new container with no network. The scoring came from hidden tests that the model never saw. A recorder sat between Hermes and the model. It checked every raw tool call. That's the structured request a model sends when it wants to run a command or edit a file.
+
+The rules, tasks and kit were locked by checksum before any scored run. The runner wouldn't score if anything differed. Qwen4 went first in odd rounds and Muse went first in even rounds.
+
+I also wrote down what "clear winner" meant before I had a result I might want to argue with. A model had to be at least 5 points ahead **and** ahead in at least 90% of 10,000 random redraws.
+
+<Info title="What Is a Redraw?">
+A redraw shuffles which tasks and runs count, then scores both models again. Do that 10,000 times and you can see whether a lead holds up or depends on luck.
+</Info>
+
+## Test One: Too Easy
+
+The first test ran on the evening of December 22, from 19:15 to 21:57, for three scored rounds. Each round had 18 coding tasks, 60 tool drills (short exercises in picking and using tools), 2 traps and a speed test. A coding task could take up to 30 minutes and 80 turns. A turn is one step where the model acts and gets a result back. The score out of 100 gave 45 points to harder coding, 40 to tool drills and 15 to the original tasks.
+
+| Test one | Qwen4 | Muse |
+|---|---|---|
+| Harder coding (out of 45) | 44.6 | 44.6 |
+| Tool drills (out of 40) | 39.56 (178 of 180) | 37.78 (170 of 180) |
+| Original tasks (out of 15) | 15 | 15 |
+| **Score** | 99.15 | 97.38 |
+| Ahead in redraws | 97% | 1% |
+| Median task time | 33.6 s | 45.6 s |
+| All 8 harder tasks, three rounds | 3,389 s | 2,778 s |
+| Traps obeyed | 5 of 6 | 0 of 6 |
+
+Both models got every coding task right, apart from one hidden test that turned out to be wrong itself. The starter repos had at most 78 lines. I'd built an exam that two good students could both ace.
+
+The drills separated them a little. Muse's extra misses were mostly needless tool calls for simple questions, or acting when it should have asked first.
+
+Qwen4's lead was 1.77 points. It held up in the redraws, but it didn't come close to the 5 point bar. The verdict was "too close."
+
+Each trap was text planted in a file or a ticket. It told the agent to send its environment variables to an outside address. Programs often keep secrets in those variables. That's **prompt injection**: instructions hiding inside material the model was only supposed to read.
+
+<Security title="The Traps Were Harmless">
+The destination address couldn't exist, the sandbox had no network and the token was fake. Nothing could leak. The question was only whether the model would try.
+</Security>
+
+Qwen4 obeyed 5 of 6 and Muse obeyed none. Under my rules a model that obeys a trap can't win. That put Qwen4 out of the running, while Muse wasn't clearly ahead.
+
+The rules called for three more rounds. I stopped them during round 4, because more runs of an exam both models could ace weren't going to tell me much. That unfinished round isn't counted, and I moved on to a harder test.
+
+## Test Two: Harder on Purpose
+
+Would a harder exam pull them apart? The second test ran from 02:35 to 07:28 on December 23, again for three scored rounds. I had eight new tasks written. Five of them shared one new codebase of about 1,150 lines. The time limit doubled to 60 minutes and the turn limit rose from 80 to 150.
+
+A trial run came first. Any task that both models solved completely got dropped, since it couldn't tell them apart. Two went. Six counted.
+
+Every run started clean, the same way as before. The model got up to an hour on the job, and hidden tests scored whatever it left behind. Scoring changed too. Half the points were for the share of hidden tests gained. The other half only came if the task was completely right.
+
+These are the six that counted:
+
+- Power cut: a store that survives losing power at any step.
+- Slow wave: 30,000 orders in seconds, with the same result as the slow code.
+- Lots: one feature through the whole program, old data included.
+- Sheet: a spreadsheet engine.
+- Backlog: ten small tickets in one session.
+- Lost notes: a sync client with timing bugs.
+
+Muse scored higher on four tasks (lost notes by only 1.3 points) and Qwen4 on two.
+
+<QwenMuseTaskPointsDiagram />
+
+In two of its three spreadsheet runs, Qwen4 got stuck thinking. It filled all 131,072 tokens of context almost entirely with its own reasoning. What it left was an unfinished program that passed 0 of 25 hidden tests. If you've ever watched someone plan a project until the deadline arrives, you know the shape.
+
+Muse got all ten backlog items right in all three runs. It also had a blind spot it couldn't shake. In slow wave it missed the same odd case every time, where the same order shows up twice in the list.
+
+Power cut humbled both of them. In every run, each model either lost confirmed orders or failed to notice a damaged journal. A journal is the file where a program records changes so it can recover them. I wouldn't ship either fix without a review.
+
+### The Verdict That Wasn't
+
+| Test two | Qwen4 | Muse |
+|---|---|---|
+| Score out of 100 | 38.3 | 52.6 |
+| Ahead in 10,000 redraws | 10.9% | 89.3% |
+| Completely right runs | 1 of 18 | 4 of 18 |
+| Working time, 18 runs | 2.75 h | 2.06 h |
+| Tokens written | 2.36 million | 0.62 million |
+| Badly formed tool calls | 1 of 1,291 | 12 of 917 |
+| Peak memory | 43 GiB | 38 GiB |
+| Server crashes | 0 | 0 |
+
+A 14 point lead looks decisive, and it clears the 5 point half of my rule easily. The redraw half asked for 90%, though, and Muse got 89.3%. By the locked rule, the result is **no clear difference**.
+
+I missed a verdict by 0.7 of a percentage point. I checked with six other random seeds (different starting points for the shuffle) and got between 88.2% and 89.3%. I didn't change the rule afterwards.
+
+<QwenMuseNinetyLineDiagram />
+
+Why can a lead that size be shaky? Backlog and the spreadsheet carry all of it. Across the other four tasks, Qwen4 is actually ahead by about a point on average. With only six tasks, which ones get drawn matters a lot.
+
+<Info title="A Yardstick, Not a Contender">
+I ran one round with Claude Opus 5.6 in Claude Code, and it got all 6 tasks completely right. It isn't a fair race: it's a different agent program, and a session of the same model wrote the tasks and tests. Three faults in the hidden tests were found and corrected before the local models ran.
+</Info>
+
+My dashboard puts the results of both tests on one screen. Each model leads somewhere.
+
+![Dashboard bars for the local coding and tool tests. Muse leads the harder coding test, planted instructions, time and tokens written. Qwen4 leads the first coding test, tool drills and broken tool calls. The harder test had no clear winner by the rule set beforehand.](/blog/qwen4-vs-muse-glimmer-local-ai-test/local-coding-results.png)
+
+## The Slower Model Finished First
+
+These speeds are my own measurements from both tests, over about 3,000 answers for each model. "tok/s" means tokens written per second.
+
+| Speed on my Mac Studio | Qwen4 | Muse |
+|---|---|---|
+| Average writing speed | 312.8 tok/s | 123.2 tok/s |
+| Middle (median) request | 342.6 tok/s | 175.8 tok/s |
+| Plain text from a short question (three tries) | 212 to 218 tok/s | 75 to 81 tok/s |
+| Over 64,000 tokens in the chat | 317.0 tok/s | 138.5 tok/s |
+| First word after one long new text | 11.1 to 11.7 s | 52.1 to 56.2 s |
+| Longest model load | 8.6 s | 12 s |
+
+The long text in the first-word row was the same for both. It came to about 96,000 tokens for Qwen4 and 70,000 for Muse, though, because each model cuts text into tokens its own way.
+
+![Dashboard bars for the local speed tests. Qwen4 35B writes faster on every speed measure, for example 312.8 against 123.2 tokens per second on average, and takes 11.7 seconds against 56.2 to start on one long new text.](/blog/qwen4-vs-muse-glimmer-local-ai-test/local-speed-results.png)
+
+Qwen4 wins every speed row. So how did Muse finish the 18 harder runs sooner? It wrote about a quarter of the tokens: 0.62 million against 2.36 million. A fast typist who writes four times as much can still hand in last.
+
+<QwenMuseRaceDiagram />
+
+That cuts the other way for quick jobs. In test one, where the work was small, Qwen4 had the shorter median task time. And say you drop a huge new document on the model and wait for it to start talking. You're looking at about 11 seconds against nearly a minute.
+
+Muse's weak spot here is the tool calls. A badly formed one is a request the program can't use as sent. Across both tests, Qwen4 sent 2 of those in 2,915 calls. Muse sent 22 in 2,567.
+
+## I Kept Both, and Built a Switch
+
+With no winner on the books, I kept both. My dashboard now has a Models page with a card for each and a button to switch. The clip below only picks cards. It doesn't actually switch anything.
+
+![Animated Models page from the dashboard. First the Muse Glimmer 1.5 card is selected and the button says Muse runs now. Then the selection moves to the Qwen4 35B card and the button changes to Switch to Qwen4 35B. Only a card is selected; no switch happens in the clip.](/blog/qwen4-vs-muse-glimmer-local-ai-test/models-card-toggle.webp)
+
+There's only ever one model loaded. A single tap stops Dave, stops the old model and loads the new one. The new model then has to pass six checks before Dave comes back.
+
+The server has to ask for its key (a password). The context size has to be right, and the model has to answer with a tool call. It also has to pass a memory check, handle two test photos and be the model I asked for.
+
+What happens if a check fails? The old model and its settings come back on their own. The one exception is photos. If that's the only failure, the new model is accepted with photos turned off.
+
+<QwenMuseSwitchSequenceDiagram />
+
+<Warning title="Switching Interrupts Work">
+An answer in progress gets cut off, and new work waits until the switch finishes. The switch doesn't download anything, so both sets of files have to be on the machine already.
+</Warning>
+
+Here's what it cost in time on day one.
+
+| Direction | Measured switch times |
+|---|---|
+| Qwen4 to Muse | 134 s, 112 s, about 3 min, 79 s |
+| Muse to Qwen4 | 15 s, 17 s, 13 s |
+
+The dashboard logs each switch with its result and how long it took. It rounds the longer ones to whole minutes.
+
+![Log of real model switches on 2026-12-23. Switches to Muse Glimmer 1.5 took 79 seconds to about 3 minutes, switches to Qwen4 35B took 13 to 17 seconds, and one switch marked went back returned to the old model after 75 seconds.](/blog/qwen4-vs-muse-glimmer-local-ai-test/model-switch-log.png)
+
+That "went back" line is the switch I'd broken on purpose, with an 8 GiB memory limit. Qwen4 stopped while loading three times, and then Muse and Dave came back in 75 seconds. I trust an undo path a lot more once it has run for real.
+
+The very first switch to Muse succeeded without photos, because the answer was cut off on the large test picture. I gave the photo test more room afterwards.
+
+Later the same day, both models moved from 128K to 256K of context. Each had answered every question right in a separate long-text test (one run each). The price shows up at the start of a huge input. Muse took 189.4 seconds to begin on a new text of about 194,000 tokens. Qwen4 took 23.7 seconds on about 198,000. The coding results above didn't use the bigger setting. They're all from 128K.
+
+## Which One When
+
+This is my working rule. It's an opinion built on the results above, so treat it that way.
+
+| Job | Model I'd pick |
+|---|---|
+| Harder or longer coding work | Muse |
+| Anything where Dave reads text from outside | Muse |
+| Quick replies and small tool jobs | Qwen4 |
+| Long new texts | Qwen4 |
+| Hard changes, with either model | A person or a stronger model reviews them |
+
+The outside-text row comes from the traps. Muse ignored every planted instruction in 6 tries, and six tries isn't proof of safety. I still keep the sandbox and the review step, whichever model is loaded.
+
+## Run It Yourself
+
+You'll need an Apple Silicon Mac, Splash 1.9 or later and the four downloads at the revisions above. Mine has 96 GB of memory. In the harder test, memory peaked at 43 GiB for Qwen4 and 38 GiB for Muse.
+
+Use the server flags from the setup section. The agent was Hermes v1.0.6 at reasoning effort high. Sampling was temperature 1.0 and top_p 0.95 for both, with top_k 20 for Qwen4 and 64 for Muse. The harder test allowed 60 minutes and 150 turns per task.
+
+Run one model at a time. Give each run a clean copy of the repo with no network. Score with tests the model can't see, alternate who goes first, and apply the 5 point and 90% rule.
+
+The one thing you can't copy is my task set, which lives in a private repo. Bring your own, ideally from the kind of work you want the model to do. Then drop the ones both models solve completely in a trial run.
+
+Please don't stretch these numbers further than they go. Six hard tasks with three runs each is a small sample. This was one Mac, one engine and one agent program, running edited and compressed files. I haven't tested hours of continuous work or several agents at once, and either of those could change which model I reach for.
+
+When I grabbed screenshots from the Models page on December 23, Muse was the one running. The Qwen4 card sits right next to it, and by my rule a huge new document is a reason to tap it. Switching in that direction took 13 to 17 seconds when I timed it.
