@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-23 - Qwen4 vs Muse Glimmer Backlog Draft (Home AI Lab #2)
+
+### What changed
+- **Wrote** a backlog draft comparing Qwen4 35B with Muse Glimmer 1.5 on a Mac Studio, with five animated diagrams, dashboard screenshots and a cover (7b16b97). The post was published later that day (d1d5dad)
+- **Added** the diagram registrations in `src/components/mdx/index.ts` and both `[slug]/page.tsx` files, plus a cover register row in `docs/cover-graphics-standards.md`
+
+### What was learned
+- Markdown images in posts render as `<figure>` inside `<p>`. This matches the React hydration error #418 seen on the draft page (a match, not a proven cause). Live posts have the same markup and still display. Not fixed yet
+- In local `next start` checks with headless Chrome, the phone-width run landed on the login page until cookies were cleared before each load and the auth cookie set again
+- The newsletter popup covers diagram captures, so remove fixed-position elements before capturing
+
 ## 2026-12-20 - Hermes Part 1 Cover and Opening, Code Block Fix, New Cover Process
 
 ### What changed
