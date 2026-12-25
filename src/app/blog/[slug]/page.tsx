@@ -250,6 +250,8 @@ import {
   ImageLightbox,
   CoverImageLightbox,
   YouTubeEmbed,
+  NightShiftModePipelineDiagram,
+  NightShiftFourPhasesDiagram,
 } from "@/components/mdx";
 import {
   getAllPosts,
@@ -674,6 +676,8 @@ export default async function BlogPostPage({ params }: Props) {
                     HermesNightTimelineDiagram,
                     HermesFirstLoopDiagram,
                     HermesScopeHuntDiagram,
+                    NightShiftModePipelineDiagram,
+                    NightShiftFourPhasesDiagram,
                     HermesNightShiftBuildingDiagram,
                     HermesSeriesTimelineDiagram,
                     HermesSandboxOptionsDiagram,

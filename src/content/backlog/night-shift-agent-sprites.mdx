@@ -1,0 +1,240 @@
+---
+title: "My AI Agents Have Beds Now: Pixel-Art Offices for the Night Shift"
+date: "2026-12-24"
+description: "I asked for sprites that show when my three AI agents are working. They came with a beanbag, a cot and a soldier who polishes his boot, plus an engine that won't let anybody teleport."
+tags:
+  - Home Lab
+  - AI Agents
+  - Web Development
+author: "Chris Johnson"
+readingTime: "11 min read"
+featured: false
+series: Hermes Deployment
+seriesOrder: 5
+schemaType: TechArticle
+coverImage: /blog/night-shift-agent-sprites/infographic.jpg
+coverImageAlt: "Cover titled: I asked to see my AI agents working. They came with beds. Chips read Home AI Lab and The Night Shift, and a line says my private dashboard now has pixel-art rooms that act out what each one is up to. A small dashed card, All I had before, shows a green dot, the word working, and the note A dot and one word. Three night-time pixel-art rooms sit side by side. In the first, Dave, the developer, types at his desk and is tagged Working, with new chat activity in the last two minutes. In the second, Sgt Johnson, the project manager, sits in a worn brown leather armchair polishing a boot, with a ration tin on the table beside him, and is tagged Idle: switched on, nothing moving. In the third, Betty, the personal assistant, sleeps in bed with her eye mask on, under a checkered quilt, with three Zs above her, and is tagged Asleep after being idle for over three hours. A question below asks how the page knows who is busy. The footer reads CryptoFlex LLC, From the Workshop, with the tags Hermes, Canvas, JavaScript and Mac Studio."
+---
+
+My AI agents have beds now. Dave sleeps with his headphones on, Sgt Johnson has a cot with his hat resting on his chest, and Betty has an eye mask and a checkered quilt. None of them asked for any of it, and none of them pays rent.
+
+![Animated clip of three stacked offices. Dave types and sips coffee, Sgt Johnson checks his clipboard, shouts an order and patrols, and Betty types, visits the filing cabinet and takes a call.](/blog/night-shift-agent-sprites/everyone-at-work.webp)
+
+The clips here aren't recordings of my live dashboard. They're rendered from the shipped office engine with a fixed random seed, so the "random" choices repeat.
+
+## Three Coworkers and One Green Dot
+
+The Night Shift is three AI agents on one Mac Studio, running on an agent program called Hermes. The backstory is in Parts [1](/blog/hermes-deployment-part-1-research-that-changed-the-plan), [2](/blog/hermes-deployment-part-2-building-the-night-shift) and [3](/blog/hermes-deployment-part-3-accounts-keys-and-going-live).
+
+Dave is the developer, writing code from tickets on a [local model](/blog/qwen4-vs-muse-glimmer-local-ai-test) that lives on the Mac. Sgt Johnson is the project manager who reviews and merges Dave's work, and Betty is my personal assistant.
+
+I have a private web dashboard for them on my own network (the project is `HermesHQ`), and until December 23 an agent hard at work looked like this: a small pulsing green dot and the word "working".
+
+A dot is accurate. It's also the least fun a coworker can possibly be.
+
+So at 5:56 PM Eastern I sent Claude a request, typed exactly like this:
+
+> If they are active an working then their 16bit avatar should be animated and typing at a computer or walking around for sgt maybe have a clipboard and issuing orders looking like a soldier I think you get the ides.
+
+The same message said idle agents "should take a seat or something like that maybe eating, have fun with it." Then came the rule that caused all the furniture:
+
+> If they are idle for over 3 hours they should lie in a bed sleeping.
+
+The same message asked for some sober things too. They shipped, but nobody wants to read about a power widget when there's a sergeant with a ration tin.
+
+That evening the dashboard also became **The Night Shift Hermes HQ**.
+
+## Colored Boxes, Then No Foreheads
+
+A Claude Fable agent wrote a plan by 6:20, and at 6:32 I answered with all the ceremony it deserved: "Looks good start".
+
+The first thing built was deliberately ugly: each agent became a two-color box, so five builders could work at once. At 6:37, five Claude Opus agents started on art, engine and the sober items, each in its own **worktree** (a separate working copy of the repo). One session merged the results.
+
+<Tip title="Ship the Boxes First">
+Before parallel agents start, commit placeholders that lock down file names and function signatures.
+</Tip>
+
+My verdict on the first look at the art was about furniture:
+
+> I like the design but the sit sprit looks the same as standing and I think they should be sitting in a comfy chair separate from the computer chair.
+
+I was right, which I enjoy. The sitting pose was a stand-in that reused the standing picture. So every agent got a comfy chair of their own.
+
+By 6:50 the real art was on the cards. The engine wasn't, so the cards sliced the tops off everybody's heads. My team had faces at last, just not all of them.
+
+![Three rows of the same agent cards: placeholder boxes at 6:35 PM, real art with clipped heads at 6:50 PM, and the shipped offices.](/blog/night-shift-agent-sprites/evolution-strip.png)
+
+The engine finished at 7:02, and a 7:08 polish stopped seated figures sliding sideways, chair and all. From my request to live took just under two hours.
+
+## Every Picture Is Typed Out
+
+The detail I like most is that there are no image files at all.
+
+<Info title="What Is a Sprite?">
+A sprite is a small game picture that animates when you flip through a few. A palette is its fixed set of colors.
+</Info>
+
+Every picture is text inside a script file. One letter is one pixel, a `.` is see-through, and a shared palette of 32 colors says what each letter means. `h` is brown hair, `H` is its shade, `r` is the hoodie, `s` is skin and `k` is the outline.
+
+This is Dave's head, straight from the art file:
+
+```text
+.....h..hhh..h..
+..hhhhhhUUhhhh..
+.hhhUUhhhhUhhhh.
+.hhUUhhhhhhhhHhh
+hhhUhhhhhhhhhHH.
+.hhhhhhhHhhhHhHH
+hhhhhhhHshhHsHs.
+.hhhhhHsshssssss
+.hhhhHsjjsssjjss
+.Hhhhdjwkjjjwkjs
+.HHhhdjwkjsjwkjs
+..HHddsjjsssjjsd
+..HddssssssssdD.
+...ddsssDDDss...
+....ddddssss....
+```
+
+![Dave's head twice: as a grid of letters from the art file, and painted as a face with glasses.](/blog/night-shift-agent-sprites/dave-head-text-to-sprite.png)
+
+Squint at the text and you can find his glasses (the `j`, `w` and `k` cluster). Blinking is that same head with a few letters swapped, and the sleeping head is the head turned a quarter.
+
+Bodies are assembled from parts (head, headphones, torso, arm, legs), then a dark outline goes around the whole thing. Characters grew from the planned 16 by 24 pixels to 24 by 32, because a hat and a clipboard need room.
+
+The art brief told the artist agent to be strict with itself: "would a stranger say 'soldier with a clipboard' without being told?" Sgt's first hat was tan and "looked like a park ranger's", so it went olive. Nobody takes merge orders from Ranger Rick.
+
+Art, engine and styles come to 24 KB compressed, with no library.
+
+## Beanbags, Cots and One Very Shiny Boot
+
+I said have fun with it, and somebody did.
+
+| | Dave | Sgt Johnson | Betty |
+|---|---|---|---|
+| At work | Types, sips coffee | Patrols with a clipboard, shouts orders | Types, takes headset calls, visits the filing cabinet |
+| Comfy chair | Blue beanbag | Worn leather armchair | Cream wing chair with roses |
+| Food and drink | Pizza, energy drink | Ration tin, black coffee | Cake, tea |
+| For fun | Handheld game | Polishes a boot, grins at the shine | Knits a scarf |
+| Asleep | In bed, headphones on | On a cot, hat on his chest | Eye mask, checkered quilt |
+
+When Sgt shouts an order, a speech bubble appears holding two red exclamation marks. He has never once said anything more detailed than that, and I suspect the team gets the message.
+
+![Animated clip of all three off the clock: gaming, eating from a ration tin and knitting.](/blog/night-shift-agent-sprites/break-room.webp)
+
+## How the Page Knows Who's Working
+
+A sprite that types while its agent is stone cold would be worse than the green dot, so the animation has to follow real data.
+
+A small collector program on the Mac looks at each agent every 3 seconds, and the page **polls** (asks for the newest answer) every 5. An agent is **working** when one of its chats moved in the last two minutes, or a scheduled job of its is running. It's **idle** when its gateway (the program that keeps it reachable) is running but nothing moves, and **offline** when nothing of it runs.
+
+One small function turns that into a mode:
+
+```js
+export const SLEEP_AFTER_S = 3 * 3600;
+
+export function modeOf({ state, known, lastWork, now }) {
+  if (!known) return "unknown";
+  if (state === "working") return "work";
+  if (state === "offline") return "away";
+  if (state !== "idle") return "unknown";
+  return lastWork === null || lastWork === undefined
+    || now - lastWork > SLEEP_AFTER_S ? "sleep" : "idle";
+}
+```
+
+Read it like a bouncer's checklist. `sleep` is the bed, and three hours is that `3 * 3600` seconds.
+
+`away` sends the agent out of the door and switches off the light. `unknown` leaves it standing still, dimmed, under a question mark. If the page doesn't know, it says so instead of guessing.
+
+<NightShiftModePipelineDiagram />
+
+The dashboard pictures use invented demo data from the project's own demo script, so their numbers aren't real.
+
+![The Agents tab with invented demo data: Dave works, Sgt Johnson eats in his armchair and Betty sleeps.](/blog/night-shift-agent-sprites/dashboard-agents-tab.webp)
+
+### The Insomnia Bug
+
+"Idle for over three hours" sounds simple until you ask: since when?
+
+The first candidate was "last seen". But agents send a **heartbeat**, a regular "I'm alive" signal, which keeps "last seen" only seconds old. An agent that had done nothing for hours could still say "active 21 s ago". Nobody would ever have gone to bed. I'd have built three lovely beds for decoration.
+
+The second candidate was the last movement of any chat, and Betty broke it. She had five empty chats, and the collector stamped each empty chat with the time it was read. She looked like she'd been busy that day, when her last real message was two days old.
+
+The fix is one condition. Only chats with at least one message count:
+
+```sql
+SELECT MAX(last_activity_at) FROM sessions WHERE agent = ? AND message_count > 0
+```
+
+<Warning title="Alive Is Not Busy">
+If a feature depends on idle time, check which event resets your timestamp, including the empty records.
+</Warning>
+
+## Nobody Teleports
+
+My request had one line that's harder than it looks: wake up from bed and move naturally to the desk. A mode can flip in an instant. A person in a bed can't.
+
+The engine solves that with a state machine. A figure is always in one of four phases: settled, leaving, walking or arriving.
+
+<Info title="What Is a State Machine?">
+It's a set of named conditions with strict rules for switching, like a traffic light.
+</Info>
+
+Every change of mode goes the same way. Finish what you're doing (two seconds at most), get up, walk, then sit or lie down. Position only changes during walking, so a figure can't jump across the room.
+
+<NightShiftFourPhasesDiagram />
+
+The clock ticks ten times a second. A walking figure covers 2.8 art pixels per tick, and one that's late for work hurries at 4.
+
+So how do you test that nobody falls into bed? The brain file never touches the web page, so the tests can run it in Node. One test puts all three agents through every change of mode at seven room widths, 252 transitions in total. It fails if anybody moves too fast, gets out of bed without waking up, or falls into bed.
+
+I love that "no falling into bed" is now a real thing my code gets tested on.
+
+What a figure does once it's settled comes from a weighted list of little routines. Here's Dave at work:
+
+```js
+work: [
+  doing(6, { play: "work", ms: [6000, 14000] }),
+  doing(2, { play: "work2", ms: [2500, 4500] }),
+],
+```
+
+Think of it as a raffle. Typing holds 6 tickets and runs for 6 to 14 seconds. `work2` holds 2 tickets, lasts a few seconds and is the coffee.
+
+That means one time in four, the first thing Dave does at his desk is have coffee. The wake-up clip caught exactly that, coffee before a single keystroke. I've never felt so close to a piece of software.
+
+![Animated clip: Dave wakes in a dark room, stretches, puts on his glasses, hurries to the desk, sips coffee and then types.](/blog/night-shift-agent-sprites/dave-wakes-up.webp)
+
+## Drawing Without Cooking the Mac
+
+This Mac has a day job running agents, so the offices need to be cheap.
+
+A **canvas** is a drawing surface inside a web page. Each frame gets painted once, one canvas pixel per letter, then enlarged by a whole number so the edges stay sharp. The heart of the painter is tiny:
+
+```js
+rows.forEach((row, y) => [...row].forEach((letter, x) => {
+  const colour = sheet.colors[letter];
+  if (!colour) return;
+  ctx.fillStyle = colour;
+  ctx.fillRect(x, y, 1, 1);
+}));
+```
+
+The page rebuilds its cards every 5 seconds, which would normally wipe a drawing, so each office is a single lasting element that gets moved into the new card and keeps its picture.
+
+And the CPU cost? With the status dot's pulse switched off, to measure the offices alone, the Agents tab used about 0.4% of one core in Chrome. The old version of the tab, with no offices at all but the dot pulsing away, used about 4%. My humble green dot was the hungry one all along. It's still there.
+
+## Opening Night, Minus the Star
+
+The first look at the live page after the install found Betty asleep in bed and Sgt Johnson settled in his armchair. Dave's room was dark and empty, because he'd been paused about 50 minutes before the install. The star of the show wasn't in the building, and the page was right about it.
+
+Later that evening I messaged them. Dave typed at his desk, and Betty was out of bed and in her armchair after answering.
+
+![Dave's own page with invented demo data: usage tiles beside his office, where he's typing.](/blog/night-shift-agent-sprites/dashboard-dave-page.png)
+
+I hadn't tested it in Safari or on an iPhone when the work shipped. Betty only stands at her plant (there's no watering pose), and the window always shows night, which at least suits a night shift.
+
+The bigger limit is timing. "Working" means a chat moved in the last two minutes, so an agent can keep typing for up to two minutes after it has stopped. If you catch Dave hammering the keys over a finished job, that's why.
+
+I still like the new rooms, mostly because somewhere on my network a sergeant is polishing one boot and grinning at the shine.

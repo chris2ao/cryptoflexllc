@@ -266,6 +266,8 @@ import {
   ImageLightbox,
   CoverImageLightbox,
   YouTubeEmbed,
+  NightShiftModePipelineDiagram,
+  NightShiftFourPhasesDiagram,
 } from "@/components/mdx";
 
 export const dynamic = "force-dynamic";
@@ -612,6 +614,8 @@ export default async function BacklogPostPage({ params }: Props) {
               HermesNightTimelineDiagram,
               HermesFirstLoopDiagram,
               HermesScopeHuntDiagram,
+              NightShiftModePipelineDiagram,
+              NightShiftFourPhasesDiagram,
               HermesNightShiftBuildingDiagram,
               HermesSeriesTimelineDiagram,
               HermesSandboxOptionsDiagram,

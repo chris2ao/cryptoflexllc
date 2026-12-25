@@ -374,3 +374,7 @@ export {
   QwenMuseSwitchSequenceDiagram,
   QwenMuseTaskPointsDiagram,
 } from "./diagrams-qwen4-vs-muse-glimmer-local-ai-test";
+export {
+  NightShiftModePipelineDiagram,
+  NightShiftFourPhasesDiagram,
+} from "./diagrams-night-shift-agent-sprites";
