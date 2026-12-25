@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-24 - Night Shift Agent Sprites Backlog Draft (Hermes Deployment #5)
+
+### What changed
+- **Wrote** a backlog draft about the pixel-art offices on the Night Shift dashboard, with three animated clips, four stills, two animated diagrams and a cover (448ffd9)
+- **Added** the diagram registrations in `src/components/mdx/index.ts` and both `[slug]/page.tsx` files, plus a cover register row in `docs/cover-graphics-standards.md`
+
+### What was learned
+- The site adds quotation marks to block quotes, so typed ones show up doubled. Only a render of the page shows it; validate-mdx and the build pass
+- The cover step redrew furniture and a character that already existed as finished art. When a post is about real artwork, compare the cover with the source files before accepting it
+- The pipeline made a still image and an animated diagram for the same two ideas. Keep one of each and delete the unused file
+
 ## 2026-12-23 - Qwen4 vs Muse Glimmer Backlog Draft (Home AI Lab #2)
 
 ### What changed
