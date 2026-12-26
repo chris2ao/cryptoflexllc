@@ -160,7 +160,7 @@ const LOOPS: Loop[] = [
   {
     name: "wrap-up",
     unit: "calls per use",
-    how: "measured, 8 real uses",
+    how: "measured, 9 real uses",
     y: 96,
     h: 90,
     tone: "emerald",

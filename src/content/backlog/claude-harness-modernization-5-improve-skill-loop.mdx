@@ -6,7 +6,7 @@ tags:
   - AI Agents
   - Claude Code
 author: "Chris Johnson"
-readingTime: "15 min read"
+readingTime: "17 min read"
 featured: false
 series: Claude Harness Modernization
 seriesOrder: 5
@@ -74,7 +74,7 @@ An independent review, meaning a reviewer that didn't write the change, found 19
 
 The first real run took 8 calls, not 3, partly from extra work that day and partly from ticket handling.
 
-After 8 real uses the median is 4 calls (measured). Before the rebuild it was 7.5, counted the same way across all uses and not only full runs, which is why it isn't 11. The promise was 2. It's better, and it isn't what was promised. We stopped after 8 of the 10 loops.
+After 9 real uses the median is 4 calls (measured). Before the rebuild it was 7.5, counted the same way across all uses and not only full runs, which is why it isn't 11. The promise was 2. It's better, and it isn't what was promised. We stopped after 8 of the 10 loops.
 
 ## Loop Two: /blog-post
 
@@ -175,8 +175,8 @@ The tool has its own tests and went through three independent reviews, which fou
 
 In a separate test, it refused a version that scored higher but had dropped a safety rule. The last round of review fixes wasn't independently reviewed.
 
-<Warning title="Not Proven Yet">
-It hasn't completed a run on a real skill. The first one, on `writing-plans`, was started in another session while this post was being written, and there's no result yet.
+<Warning title="No Real Win Yet">
+It has finished one run on a real skill, `writing-plans`, and that run ended as "not proven". The result is further down. I haven't yet seen it prove and install a better version of a real skill.
 </Warning>
 
 ## The Ranking Sent Me to the Wrong Place
@@ -204,11 +204,37 @@ Here's the corrected ranking for the last 30 days. The skills we rebuilt on the 
 
 The split isn't perfect. For a skill whose job is to change files, such as debugging, the truth lies somewhere between the two cost columns.
 
-It also changed what I want from the `writing-plans` run. Better plans are now the goal and cost comes second. Building costs more than planning, so a plan that avoids rework could save more than a cheaper plan would. That's my judgment, and I haven't measured it.
+It also changed what I wanted from the `writing-plans` run. Better plans became the goal and cost came second. Building costs more than planning, so a plan that avoids rework could save more than a cheaper plan would. That's my judgment, and I haven't measured it.
 
 Shipping that fix went badly at first. Its pull request (a proposed change on GitHub, waiting to be merged) failed its checks twice on the same two timed tests, in code the change hadn't touched. One took 28 seconds there against 1.2 on my Mac, and an earlier failure had already been waved through with a rerun.
 
 Ten test suites were starting at once on one shared machine, three of them added by this work. Running the timed tests alone at the end, with the same limits, brought them to 1 and 3 seconds. A rerun that turns green hides the cause.
+
+## The First Real Run: Not Proven
+
+`writing-plans` turns an approved design into a build plan, and it was the first real skill to go through `/improve-skill`. The goal was better plans, with less rework while building.
+
+The practice cases looked great. Before writing any tasks, the new version put a fixed list of failure questions to every part of the design. Its plans listed 12 to 19 edge cases instead of five, and the practice score went from 1.13 to 1.75 out of 2.
+
+Then came the blind test on six sealed cases:
+
+| Final test (measured) | Old version, two runs | New version | Plain request, no skill |
+|---|---|---|---|
+| Foresaw the later problem (0 to 2) | 0.83 | 0.67 | 0.83 |
+| Clarity (1 to 5) | 4 | 3 | 4 |
+| Unsupported claims, all cases | 0 | 4 | 1 |
+
+The new version won no case and lost one. The verdict was "not proven", so nothing was installed and `writing-plans` stays as it was. The run cost $20.77.
+
+So why did practice look so good? Claude had scored those cases itself, and it knew the answers it was looking for. The plans did list more edge cases, just not more of the ones that mattered.
+
+The test had a weak spot too. Most sealed cases asked for several things at once, so 19 of the 24 answers got the same middle score, and a small difference wouldn't show.
+
+A plain request planned just as well as the skill, so the tool advised me to consider retiring it. That test only covered writing the plan, though. It didn't cover the stop for my approval, the reviews of risky tasks or the building steps.
+
+<Tip title="What the Failed Run Taught the Tool">
+Let someone who didn't write the change score the practice cases. Give each case one thing to check. Try a plain request before the first loop, not after the money is spent.
+</Tip>
 
 ## How to Do This on Your Own Harness
 
@@ -219,7 +245,7 @@ You don't need my tool. The method fits in seven steps:
 3. Measure the old version first, on real past sessions. Expect to be wrong about where the cost is.
 4. List what must survive, safeguards first.
 5. Put some real past cases aside before you look at them. Tune on the others.
-6. Change one thing at a time, and keep it only when it beats the noise.
+6. Change one thing at a time, and keep it only when it beats the noise. Let a fresh session do the scoring.
 7. Have a fresh session review it with your list in hand. Test once on the cases you set aside, keep the old version, and look again after ten real uses.
 
 By noise I mean the difference you'd get from running the old version twice.
@@ -321,8 +347,10 @@ Improve my skill <name>. Better means: <faster | cheaper | better answers>, targ
 
 ## What I'd Tell You Now
 
-"Not proven" has to be a possible answer, since nothing in these four loops was measured at 5x. And write the safeguards down even when your goal has nothing to do with them, because a rewrite can loosen the ones you never mentioned.
+"Not proven" has to be a possible answer. Nothing in the four loops was measured at 5x, and the finished tool turned down its own first real candidate. And write the safeguards down even when your goal has nothing to do with them, because a rewrite can loosen the ones you never mentioned.
 
 ## What's Next
 
-I'm waiting on the `writing-plans` run, the first full pass on a real skill. The four rebuilt skills also get a check-back after about ten real uses each. `/deep-research` hasn't been used since its rebuild, so it has no real-use numbers at all. `/wrap-up` is at 8, which puts its check-back about two sessions away.
+For `writing-plans`, the next idea is a smaller one: a single reviewer that checks only the plans with risky tasks. It needs more real uses first, because only three unused sealed cases are left and a proof needs four.
+
+The four rebuilt skills also get a check-back after about ten real uses each. `/deep-research` hasn't been used since its rebuild, so it has no real-use numbers at all. `/wrap-up` is at 9, so its check-back is about one session away.

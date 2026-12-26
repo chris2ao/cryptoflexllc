@@ -149,7 +149,7 @@ export function ConversationRereadDiagram({ caption }: DiagramProps) {
         </text>
 
         <text x={440} y={498} textAnchor="middle" className="fill-foreground font-mono" style={{ fontSize: 13.5 }}>
-          Real use so far: median 4 calls over 8 uses, against 7.5 before (all uses)
+          Real use so far: median 4 calls over 9 uses, against 7.5 before (all uses)
         </text>
       </EditorialFrame>
     </DiagramLightbox>

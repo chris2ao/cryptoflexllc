@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-26 - Backlog Draft: First Real Run of the Skill Loop
+
+### What changed
+- **Added** a section to the improve-skill-loop draft with the result of the first real run, on writing-plans: not proven, nothing installed
+- **Changed** the warning box, the closing sections, one how-to step and the reading time to match
+- **Updated** the wrap-up numbers to 9 real uses, in the text and two diagrams
+
+### What was learned
+- A practice score given by the author of a change says little: it rose from 1.13 to 1.75, and the blind test then came out at 0.67 against 0.83
+
 ## 2026-12-26 - Backlog Draft: Describe /blog-post as Assisting Tools
 
 ### What changed
