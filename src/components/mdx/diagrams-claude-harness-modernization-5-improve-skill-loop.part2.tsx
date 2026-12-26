@@ -169,7 +169,7 @@ const LOOPS: Loop[] = [
   },
   {
     name: "blog-post",
-    unit: "minutes per post",
+    unit: "tool minutes per post",
     how: "measured, 2 old posts",
     y: 196,
     h: 130,
@@ -178,7 +178,7 @@ const LOOPS: Loop[] = [
       { tag: "post A", before: 14.5, after: 6.7, full: 14.5, b: "14.5 min", a: "6.7 min" },
       { tag: "post B", before: 21.2, after: 9.2, full: 21.2, b: "21.2 min", a: "9.2 min" },
     ],
-    notes: ["both posts made", "again from their", "original notes"],
+    notes: ["tools run again", "on the original", "notes"],
   },
   {
     name: "deep-research",

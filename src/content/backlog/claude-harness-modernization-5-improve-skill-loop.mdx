@@ -12,7 +12,7 @@ series: Claude Harness Modernization
 seriesOrder: 5
 schemaType: TechArticle
 coverImage: /blog/claude-harness-modernization-5-improve-skill-loop/infographic.jpg
-coverImageAlt: "Part 5 of Claude Harness Modernization. Headline: I asked Claude for a 5x leaner skill. Four skills later, none measured 5x. A line below explains that a skill is a saved set of instructions, that all four got better and that one now opens pricier. Four small robots leap toward a striped high-jump bar marked 5x, and none touches it: a teal one holding a box, a violet one with a pencil, a green one with a magnifying glass and an amber one with a light bulb. A card under each names its skill and result: /wrap-up closes out a session, model calls 7.5 to 4; /blog-post writes these posts, over 2x faster; /deep-research researches a question, about 2x cheaper; brainstorming helps find ideas, more ideas with a pricier start. A loop of arrows in the corner reads test, fix, repeat. Three questions close the image: Where was the cost hiding? Which safeguards slipped? Can you run it yourself?"
+coverImageAlt: "Part 5 of Claude Harness Modernization. Headline: I asked Claude for a 5x leaner skill. Four skills later, none measured 5x. A line below explains that a skill is a saved set of instructions, that all four got better and that one now opens pricier. Four small robots leap toward a striped high-jump bar marked 5x, and none touches it: a teal one holding a box, a violet one with a pencil, a green one with a magnifying glass and an amber one with a light bulb. A card under each names its skill and result: /wrap-up closes out a session, model calls 7.5 to 4; /blog-post helps me write posts, over 2x faster; /deep-research researches a question, about 2x cheaper; brainstorming helps find ideas, more ideas with a pricier start. A loop of arrows in the corner reads test, fix, repeat. Three questions close the image: Where was the cost hiding? Which safeguards slipped? Can you run it yourself?"
 ---
 
 I asked Claude to make my most used skill five times more efficient. Then we ran the same loop on three more. None of the four measured at 5x, the expensive part of the first one wasn't where we'd assumed, and one skill got better while its first reply got pricier.
@@ -23,7 +23,7 @@ In Part 1, [My Claude Code Harness Grew Up Ad Hoc. So I Built It a Doctor.](/blo
 A harness is what you've built around the model: the instructions, scripts and settings that shape how it works. A skill is one saved set of instructions that Claude follows when you call it, such as `/wrap-up`.
 </Info>
 
-It all happened on December 25 and 26 in Claude Code. I set the goals and said yes to the merges, and Claude did the measuring, writing and testing. By the night of the 25th we'd rebuilt four skills by hand with the same loop. The next morning the loop became a skill of its own, `/improve-skill`.
+It all happened on December 25 and 26 in Claude Code. I set the goals and said yes to the merges, and Claude did the measuring, the code changes and the testing. By the night of the 25th we'd rebuilt four skills by hand with the same loop. The next morning the loop became a skill of its own, `/improve-skill`.
 
 Its code lives in a private repo, so you can't download it. You can copy the method, though, and I've written it out near the end with a script and a prompt.
 
@@ -78,11 +78,13 @@ After 8 real uses the median is 4 calls (measured). Before the rebuild it was 7.
 
 ## Loop Two: /blog-post
 
-My instruction for the second one was short:
+`/blog-post` is a set of tools that assists with writing my blog posts. I bring the ideas and I'm the editor. The tools help with drafts, diagrams, the cover, fact checks and publishing, and nothing goes to the site until I approve it.
+
+My instruction for this one was short:
 
 > do the same loop with blog-post and ensure you don't loose any of the core capabilities but you can add to it if it fits the use case.
 
-The test was to make two old posts again from their original notes, in an isolated copy of the site. Both came out in less than half the time.
+The test was to run the tools again on the original notes of two old posts, in an isolated copy of the site. Their part of the work took less than half the time on both. My own time on ideas and edits isn't in these numbers.
 
 | Old post (measured) | Minutes before | Minutes after | Cost before | Cost after |
 |---|---|---|---|---|
@@ -91,13 +93,13 @@ The test was to make two old posts again from their original notes, in an isolat
 
 The second post got much faster, but its cost barely moved.
 
-Three changes explain most of the time saved. Stages that didn't need each other now run side by side, and one editor replaced several reviews. The check that runs after each edit went from 4.3 seconds to 0.2, which matters when it had been running up to 44 times per post.
+Three changes explain most of the time saved. Stages that didn't need each other now run side by side, and one combined review replaced several separate ones. The check that runs after each edit went from 4.3 seconds to 0.2, which matters when it had been running up to 44 times per post.
 
 The skill also gained things. It now shows me pictures of the real page before I approve it, fact-checks the text, cover and diagrams, and checks for private names.
 
-It didn't reach 5x. Six loops got it a bit over 2x in time, and what's left is writing, drawing and judging. Cutting that would mean using weaker models.
+It didn't reach 5x. Six loops got it a bit over 2x in time, and what's left is the time the models spend on drafts, drawings and reviews. Cutting that would mean using weaker models.
 
-The first version of the shipping script could have pushed unrelated, unfinished commits to the public site. The review caught it, and it got fixed and tested. You're reading output from the rebuilt `/blog-post` right now.
+The first version of the shipping script could have pushed unrelated, unfinished commits to the public site. The review caught it, and it got fixed and tested. I used the rebuilt tools on this post too.
 
 ## Loop Three: /deep-research
 

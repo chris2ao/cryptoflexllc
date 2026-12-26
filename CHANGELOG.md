@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-26 - Backlog Draft: Describe /blog-post as Assisting Tools
+
+### What changed
+- **Changed** the improve-skill-loop draft so that `/blog-post` is described as a set of tools that assists with writing the posts, in the text, the cover, its alt text and the scoreboard diagram
+- **Changed** the timing results to say that they measure the tools' part of the work only
+
+### What was learned
+- Covers and diagrams repeat the wording of the notes, so a change in how something is described has to be made in all of them
+
 ## 2026-12-26 - Backlog Draft: The Loop That Improves My Most Used Skills
 
 ### What changed
