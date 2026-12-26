@@ -268,6 +268,11 @@ import {
   YouTubeEmbed,
   NightShiftModePipelineDiagram,
   NightShiftFourPhasesDiagram,
+  SkillOwnCostSplitDiagram,
+  FourLoopsScoreboardDiagram,
+  ConversationRereadDiagram,
+  SkillImprovementLoopDiagram,
+  SealedCasesDiagram,
 } from "@/components/mdx";
 
 export const dynamic = "force-dynamic";
@@ -651,6 +656,11 @@ export default async function BacklogPostPage({ params }: Props) {
               SimulateFirstDeterminismDiagram,
               UpgradeBeforeAfterNumbersDiagram,
               OceanCliffsFuelDiagram,
+              SkillOwnCostSplitDiagram,
+              FourLoopsScoreboardDiagram,
+              ConversationRereadDiagram,
+              SkillImprovementLoopDiagram,
+              SealedCasesDiagram,
               YouTubeEmbed,
               img: ImageLightbox,
             }}

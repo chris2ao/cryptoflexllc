@@ -252,6 +252,11 @@ import {
   YouTubeEmbed,
   NightShiftModePipelineDiagram,
   NightShiftFourPhasesDiagram,
+  SkillOwnCostSplitDiagram,
+  FourLoopsScoreboardDiagram,
+  ConversationRereadDiagram,
+  SkillImprovementLoopDiagram,
+  SealedCasesDiagram,
 } from "@/components/mdx";
 import {
   getAllPosts,
@@ -713,6 +718,11 @@ export default async function BlogPostPage({ params }: Props) {
                     SimulateFirstDeterminismDiagram,
                     UpgradeBeforeAfterNumbersDiagram,
                     OceanCliffsFuelDiagram,
+                    SkillOwnCostSplitDiagram,
+                    FourLoopsScoreboardDiagram,
+                    ConversationRereadDiagram,
+                    SkillImprovementLoopDiagram,
+                    SealedCasesDiagram,
                     YouTubeEmbed,
                     img: ImageLightbox,
                   }}

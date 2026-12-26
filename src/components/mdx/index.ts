@@ -378,3 +378,12 @@ export {
   NightShiftModePipelineDiagram,
   NightShiftFourPhasesDiagram,
 } from "./diagrams-night-shift-agent-sprites";
+export {
+  ConversationRereadDiagram,
+  SkillImprovementLoopDiagram,
+  SealedCasesDiagram,
+} from "./diagrams-claude-harness-modernization-5-improve-skill-loop";
+export {
+  SkillOwnCostSplitDiagram,
+  FourLoopsScoreboardDiagram,
+} from "./diagrams-claude-harness-modernization-5-improve-skill-loop.part2";

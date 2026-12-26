@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-26 - Backlog Draft: The Loop That Improves My Most Used Skills
+
+### What changed
+- **Added** the backlog draft "I Built a Loop That Improves My Most Used Claude Code Skills", part 5 of Claude Harness Modernization, with a cover and five animated diagrams
+- **Added** a small script and a starting prompt in the post, so readers can try the method on their own skills
+
+### What was learned
+- Two statements in the draft go out of date: the first full run on writing-plans has no result yet, and wrap-up is at 8 real uses. Update both before publishing
+
 ## 2026-12-24 - Night Shift Agent Sprites Backlog Draft (Hermes Deployment #5)
 
 ### What changed

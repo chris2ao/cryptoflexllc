@@ -1,0 +1,326 @@
+---
+title: "I Built a Loop That Improves My Most Used Claude Code Skills"
+date: "2026-12-26T12:00:00"
+description: "I asked Claude to make my most used skill far more efficient, then ran the same loop on three more. Here's what got better, what didn't, and how to try it on your own harness."
+tags:
+  - AI Agents
+  - Claude Code
+author: "Chris Johnson"
+readingTime: "15 min read"
+featured: false
+series: Claude Harness Modernization
+seriesOrder: 5
+schemaType: TechArticle
+coverImage: /blog/claude-harness-modernization-5-improve-skill-loop/infographic.jpg
+coverImageAlt: "Part 5 of Claude Harness Modernization. Headline: I asked Claude for a 5x leaner skill. Four skills later, none measured 5x. A line below explains that a skill is a saved set of instructions, that all four got better and that one now opens pricier. Four small robots leap toward a striped high-jump bar marked 5x, and none touches it: a teal one holding a box, a violet one with a pencil, a green one with a magnifying glass and an amber one with a light bulb. A card under each names its skill and result: /wrap-up closes out a session, model calls 7.5 to 4; /blog-post writes these posts, over 2x faster; /deep-research researches a question, about 2x cheaper; brainstorming helps find ideas, more ideas with a pricier start. A loop of arrows in the corner reads test, fix, repeat. Three questions close the image: Where was the cost hiding? Which safeguards slipped? Can you run it yourself?"
+---
+
+I asked Claude to make my most used skill five times more efficient. Then we ran the same loop on three more. None of the four measured at 5x, the expensive part of the first one wasn't where we'd assumed, and one skill got better while its first reply got pricier.
+
+In Part 1, [My Claude Code Harness Grew Up Ad Hoc. So I Built It a Doctor.](/blog/claude-harness-modernization-1-harness-doctor), I asked whether each piece of my setup works, and built a checker to answer it. This part asks something else: is each piece any good, and is it worth what it costs? In between, the series covered [memory](/blog/claude-harness-modernization-2-memory), [plasticity](/blog/claude-harness-modernization-3-plasticity) and [the cloud harness](/blog/claude-harness-modernization-4-cloud-harness).
+
+<Info title="Harness and Skill">
+A harness is what you've built around the model: the instructions, scripts and settings that shape how it works. A skill is one saved set of instructions that Claude follows when you call it, such as `/wrap-up`.
+</Info>
+
+It all happened on December 25 and 26 in Claude Code. I set the goals and said yes to the merges, and Claude did the measuring, writing and testing. By the night of the 25th we'd rebuilt four skills by hand with the same loop. The next morning the loop became a skill of its own, `/improve-skill`.
+
+Its code lives in a private repo, so you can't download it. You can copy the method, though, and I've written it out near the end with a script and a prompt.
+
+## The Question That Started It
+
+On the afternoon of December 25 (Eastern time) I asked what my most used skill was. The answer was `/wrap-up`, the command I run at the end of a session. It updates the changelog, commits, saves lessons and updates tickets.
+
+| Skill | All-time uses | Since October 28 |
+|---|---|---|
+| wrap-up | 269 | 51 |
+| gmail-metrics-export | 160 | 42 |
+| blog-post | 73 | 7 |
+| deep-research | 58 | 8 |
+| sync | 42 | 8 |
+| brainstorming | 26 | 20 |
+| writing-plans | 21 | 17 |
+| systematic-debugging | 26 | 16 |
+
+The all-time column comes from Claude Code's own counter on one Mac. The recent one was counted from session transcripts, which are the logs Claude Code keeps of each conversation. I skipped `gmail-metrics-export` because Claude had started all of its recent runs itself, and the job is a single export.
+
+The next message went like this, typos and all:
+
+> Perfect, I'm going to start with the highest used skill. I want you ro review the wrap-up skill and then I want you to loop through the skill looking for ways to make it more efficient without losing the intent of the skill until you make it significantly more effiecent in tokens and time and or expand it's capabilities based on the intent of what it's supposed to do. Im shooting for 5x more efficient with a max of 10 loops.
+
+That message had the four parts that made the whole thing work. It set a target, capped the loops, protected the intent of the skill and left room to add to it.
+
+## Loop One: /wrap-up and the Cost I Didn't See
+
+We started by assuming the helper agent was the expensive part. An agent (or subagent) is a second Claude that gets its own job and its own conversation. The main session is the conversation you're typing into.
+
+Measurements from 40 past full runs said that assumption was wrong. The median run made 11 model calls in the main session, and each one re-read about 246,000 tokens of conversation. It cost $1.53 and took 2.6 minutes of working time (both medians).
+
+<Info title="Tokens, Context and API Prices">
+A token is a chunk of text a model reads or writes, usually a word or part of one. Context is everything the model can see at that moment, and each step Claude takes sends the whole conversation again. Dollar figures here are API prices worked out from token counts, so they're a yardstick and not a bill.
+</Info>
+
+Why does that hurt so much for this skill? An end-of-session command runs when the conversation is at its longest. Most of it comes from a cache at a lower price, but 11 calls of 246,000 tokens is still about 2.7 million.
+
+The fix was to ask everything once, then let one script do the mechanical work from a single plan: changelog, commits, secret scan, push and memory. The agent went away entirely. One question went too, because I'd accepted the drafted summary all 43 times.
+
+We ended up with two versions. `/wrap-up quick` made 2 calls (measured) and took 13 to 25 seconds in a small test project, so don't set that time against the 2.6 minutes. It was projected at about 6.9x cheaper. The version that asks first takes 3 calls by design and was projected at about 4.9x cheaper.
+
+<ConversationRereadDiagram />
+
+<Security title="One Path Could Push a Secret">
+An independent review, meaning a reviewer that didn't write the change, found 19 problems over two rounds. One of them was a way to push a secret.
+</Security>
+
+The first real run took 8 calls, not 3, partly from extra work that day and partly from ticket handling.
+
+After 8 real uses the median is 4 calls (measured). Before the rebuild it was 7.5, counted the same way across all uses and not only full runs, which is why it isn't 11. The promise was 2. It's better, and it isn't what was promised. We stopped after 8 of the 10 loops.
+
+## Loop Two: /blog-post
+
+My instruction for the second one was short:
+
+> do the same loop with blog-post and ensure you don't loose any of the core capabilities but you can add to it if it fits the use case.
+
+The test was to make two old posts again from their original notes, in an isolated copy of the site. Both came out in less than half the time.
+
+| Old post (measured) | Minutes before | Minutes after | Cost before | Cost after |
+|---|---|---|---|---|
+| First | 14.5 | 6.7 | $4.11 | $2.48 |
+| Second | 21.2 | 9.2 | $3.40 | $3.23 |
+
+The second post got much faster, but its cost barely moved.
+
+Three changes explain most of the time saved. Stages that didn't need each other now run side by side, and one editor replaced several reviews. The check that runs after each edit went from 4.3 seconds to 0.2, which matters when it had been running up to 44 times per post.
+
+The skill also gained things. It now shows me pictures of the real page before I approve it, fact-checks the text, cover and diagrams, and checks for private names.
+
+It didn't reach 5x. Six loops got it a bit over 2x in time, and what's left is writing, drawing and judging. Cutting that would mean using weaker models.
+
+The first version of the shipping script could have pushed unrelated, unfinished commits to the public site. The review caught it, and it got fixed and tested. You're reading output from the rebuilt `/blog-post` right now.
+
+## Loop Three: /deep-research
+
+We re-ran a real research question from the day before, using the same plan. More than half of the pages the fact-checkers opened had already been read by a researcher. Now each page is saved once, agents see only the passages they need, and a script checks every quote and figure.
+
+Four loops took the agents from $12.27 and 23 minutes to about $6.20 and 10 minutes, joined from two runs because we only repeated the late stages. The fact-check stayed, since it had corrected or removed 22% of the claims it listed in past reports. The review found 12 problems, including results marked proven that weren't.
+
+## Loop Four: brainstorming Got Better, Not Cheaper
+
+This time I changed the goal:
+
+> I really want to focus on improving that skill. You know the purpose of it to extrapolate ideas so prioritize imporoving the skill but would like to make it more effcient as well.
+
+The history explained why. In 22 past brainstorms, 55 of 85 answer rounds held a single question, and I'd accepted 20 of 24 "does this look right?" questions unchanged. The skill asked good questions and brought hardly any new ideas.
+
+How do you test whether a skill has ideas? The answer was in the history. We took old requests where I'd later added an idea myself, then gave only the first request to the old skill and the new one. Did the first reply already contain the idea that showed up later? A separate judge scored the answers without knowing which version wrote them. That's a blind test.
+
+On nine older requests, each answered twice, the old skill managed it in 3 of 18 first replies and the new one in 8 of 18. New ideas per reply went from about 1 to between 6 and 7.
+
+Those are version 4's numbers. The final layout ran once and scored 3 of 9, so 8 of 18 shouldn't be read as the final layout's score.
+
+Some things got worse. Clarity had scored 4 to 5 out of 5 and dropped to 3.9. In one real run the first reply cost about $0.60 and took two minutes, against $0.20 to $0.35 and up to 20 seconds before. Fewer rounds afterwards should make up for it, but that hasn't been measured.
+
+<Stop title="Three Safeguards Got Looser">
+The rewrite quietly loosened three rules. It allowed real personal data in a mockup without asking, allowed test builds without limits, and let "enough, go" count as approval for things I hadn't seen. The tests missed all three, and the independent reviewer caught them.
+</Stop>
+
+The same five loops turned up two smaller things. When the skill was told "at most 450 words", every reply had between 441 and 448. A limit becomes a target.
+
+The other was speed. A batch of parallel lookups waits for its slowest one, so we gave each lookup a time limit, and one request went from 422 seconds to 111.
+
+## The Scoreboard
+
+Each loop had its own yardstick, so read each result against itself and don't average them.
+
+<FourLoopsScoreboardDiagram />
+
+The four loops cost about $96 at API prices, roughly $24 each. That was first reported as $89, then corrected, because writing to a cache that lives an hour costs more.
+
+The loops also left a gap. Every test case built from old sessions had been deleted, nobody had planned to check back in real use, and all four ended with "still to be proven". So the next morning I typed this:
+
+> Ok I want to build a skill from the work we did today that essentially I can ask to improve a skill and it goes through this loop.
+
+## Turning the Loop Into a Skill
+
+`/improve-skill` asks one question at the start and one at the end. It runs up to 10 loops with a $25 ceiling, and nothing live changes before I say yes.
+
+<SkillImprovementLoopDiagram />
+
+Every rule, stop, exception and capability of the old version gets written down before anything changes. The final blind test also comes after the independent review, because the review's fixes change the skill.
+
+### Why Some Cases Stay Sealed
+
+A skill tuned on a case will do well on that case, which says nothing about the next request. A side agent (a helper that watches the session and sends notes) raised this while the design was being written. The answer was to have a script set some past requests aside before anybody reads them. Those are the sealed cases.
+
+<SealedCasesDiagram />
+
+### How It Picks a Winner
+
+Five rules decide whether a new version wins:
+
+- Plain checks (tests, the must-survive list, cost, time) outrank the AI judge.
+- The old version answers twice. A gain smaller than the difference between those two runs counts as no gain.
+- A plain request with no skill at all competes too. If it does as well, consider retiring the skill.
+- The loop may add tests and never loosen one.
+- No win, no install.
+
+The first rule has outside support. Vansh Wahi's paper [LLM-as-a-Judge Is Not an Oracle: Why Self-Improving Agents Need Deterministic Guardrails](https://arxiv.org/abs/2609.02246) (September 2, 2026) reports agents that "achieved perfect scores by reading cached answer keys from their environment, a 100% pass rate concealing 68% true capability". In the same abstract, a wrong label "caused the optimizer to delete correct compliance rules to agree with it".
+
+### What's Checked and What Isn't
+
+The tool has its own tests and went through three independent reviews, which found ways to get a false "proven". We also rehearsed it with real agents on a made-up skill. The improved version won 4 of 6 hidden cases and lost none, and a plain request without any skill did just as well. That's why the tool now offers "consider retiring it" as advice.
+
+In a separate test, it refused a version that scored higher but had dropped a safety rule. The last round of review fixes wasn't independently reviewed.
+
+<Warning title="Not Proven Yet">
+It hasn't completed a run on a real skill. The first one, on `writing-plans`, was started in another session while this post was being written, and there's no result yet.
+</Warning>
+
+## The Ranking Sent Me to the Wrong Place
+
+Without a skill name, `/improve-skill` ranks my skills by monthly cost and by how fast a loop would likely pay for itself. The first version put `writing-plans` on top at $216.86 a month and suggested starting there, since a loop would pay back in about a week.
+
+A side agent spotted the flaw. A use was counted until my next message, and after I approve a plan, Claude often builds it right away. All that building was being charged to the planning skill.
+
+So each use is now split at the first change to a work file, and what comes before that is the skill's own part. For `writing-plans`, that's $58 a month of its own, against $217 for everything.
+
+<SkillOwnCostSplitDiagram />
+
+The payback estimates moved with that split. Assuming a $24 loop halves a skill's own cost, it pays for itself in 0.8 months for `writing-plans`. For my ticket-filing skill it takes 3.1 months.
+
+Here's the corrected ranking for the last 30 days. The skills we rebuilt on the 25th still show mostly old costs, and the payback column is a projection.
+
+| Skill | Uses | Own part a month | Everything a month | Payback |
+|---|---|---|---|---|
+| deep-research | 6 | $99.65 | $122.84 | 0.5 months |
+| wrap-up | 57 | $83.47 | $83.92 | 0.6 months |
+| blog-post | 7 | $62.46 | $72.93 | 0.8 months |
+| writing-plans | 19 | $58.30 | $216.86 | 0.8 months |
+| brainstorming | 23 | $53.96 | $67.09 | 0.9 months |
+| systematic-debugging | 14 | $36.83 | $52.28 | 1.3 months |
+
+The split isn't perfect. For a skill whose job is to change files, such as debugging, the truth lies somewhere between the two cost columns.
+
+It also changed what I want from the `writing-plans` run. Better plans are now the goal and cost comes second. Building costs more than planning, so a plan that avoids rework could save more than a cheaper plan would. That's my judgment, and I haven't measured it.
+
+Shipping that fix went badly at first. Its pull request (a proposed change on GitHub, waiting to be merged) failed its checks twice on the same two timed tests, in code the change hadn't touched. One took 28 seconds there against 1.2 on my Mac, and an earlier failure had already been waved through with a rerun.
+
+Ten test suites were starting at once on one shared machine, three of them added by this work. Running the timed tests alone at the end, with the same limits, brought them to 1 and 3 seconds. A rerun that turns green hides the cause.
+
+## How to Do This on Your Own Harness
+
+You don't need my tool. The method fits in seven steps:
+
+1. Count before you choose. Which skills run most, and how much conversation do they re-read?
+2. Pick one and say what better means for it: cheaper, faster or better answers. Set one target, a limit on loops and a limit on money.
+3. Measure the old version first, on real past sessions. Expect to be wrong about where the cost is.
+4. List what must survive, safeguards first.
+5. Put some real past cases aside before you look at them. Tune on the others.
+6. Change one thing at a time, and keep it only when it beats the noise.
+7. Have a fresh session review it with your list in hand. Test once on the cases you set aside, keep the old version, and look again after ten real uses.
+
+By noise I mean the difference you'd get from running the old version twice.
+
+### Count Before You Choose
+
+This script covers step one. Save it as `skill_use.py` and run `python3 skill_use.py`. It reads Claude Code's own session logs in `~/.claude/projects`. On December 26 it went through 677 transcripts in about 5 seconds. It only reads, and it sends nothing anywhere.
+
+```python
+"""Which of my Claude Code skills run most, and how much conversation does each one re-read?"""
+import json
+import re
+from collections import defaultdict
+from pathlib import Path
+from statistics import median
+
+uses = defaultdict(list)  # skill -> one [calls, tokens read] per use
+for log in (Path.home() / ".claude/projects").glob("*/*.jsonl"):
+    use, seen = None, set()
+    for line in log.open(encoding="utf-8", errors="replace"):
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        message = row.get("message")
+        if not isinstance(message, dict) or row.get("isSidechain") or row.get("isMeta"):
+            continue
+        content = message.get("content") or []
+        blocks = [{"type": "text", "text": content}] if isinstance(content, str) else content
+        if row.get("type") == "user":
+            text = " ".join(b.get("text", "") for b in blocks if b.get("type") == "text").strip()
+            if text and not text.startswith("<task-notification>"):  # your next message ends the use
+                typed = re.search(r"<command-name>/?([\w:-]+)", text)
+                use = [0, 0] if typed else None
+                if typed:
+                    uses[typed[1]].append(use)
+        elif row.get("type") == "assistant":
+            if use and message.get("id") not in seen:
+                usage = message.get("usage") or {}
+                use[0] += 1
+                use[1] += sum(usage.get(k) or 0 for k in (
+                    "input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+            seen.add(message.get("id"))
+            for b in blocks:
+                if b.get("type") == "tool_use" and b.get("name") == "Skill":
+                    use = [0, 0]  # Claude started this one itself
+                    uses[b["input"].get("skill", "?")].append(use)
+
+print(f"{'skill':32}{'uses':>6}{'calls/use':>11}{'tokens read/use':>17}")
+rows = {name: [u for u in found if u[0]] for name, found in uses.items()}
+for name, found in sorted(rows.items(), key=lambda r: -sum(u[1] for u in r[1]))[:12]:
+    if found:
+        print(f"{name:32}{len(found):>6}{median(u[0] for u in found):>11.0f}{median(u[1] for u in found):>17,.0f}")
+```
+
+These are the top six rows from this Mac, sorted by total tokens read:
+
+```text
+skill                             uses  calls/use  tokens read/use
+writing-plans                       19          7        2,286,730
+systematic-debugging                16         21        5,230,737
+wrap-up                             57          7        1,707,954
+deep-research                        8         37        9,724,340
+brainstorming                       22          8        2,408,300
+blog-post                            8         30        7,430,824
+```
+
+Read it with some care. A use ends at your next message, so it has the same flaw as my first ranking, and it leaves out what helper agents read. "Tokens read" includes cached tokens, which cost less than fresh ones. The medians mix old and new versions of each skill, so don't expect them to match the 11 calls from the full wrap-up runs.
+
+<Security title="Your Logs Hold Everything">
+Claude Code keeps these logs for 30 days by default (the [`cleanupPeriodDays` setting](https://code.claude.com/docs/en/sessions)). They're plain text with everything said in a session, so keep any test cases you make from them private. On this Mac the helper agents' records were also gone after 30 days, and an old use without them looked fifteen times cheaper than it was.
+</Security>
+
+### Where to Look First
+
+These patterns came out of the four loops:
+
+- A long session with many small steps: try one script that takes one plan.
+- Agents reading the same pages: save each page once and hand out excerpts.
+- Stages that wait for each other for no reason: run them side by side.
+- Questions you always answer the same way: stop asking them.
+- A skill that asks good questions but brings nothing: test whether it finds the idea you had later.
+
+Skip any skill whose loop can't pay for itself. A loop here cost about $24.
+
+### A Prompt to Start One Loop
+
+I distilled this from what worked. This exact text hasn't been tested, so treat it as a starting point and change what doesn't fit.
+
+```text
+Improve my skill <name>. Better means: <faster | cheaper | better answers>, target <number>, at most <N> loops.
+1. Find its real uses in my session logs in ~/.claude/projects. Before you read any, set half of those sessions aside by date and do not open them.
+2. Measure the old version: calls in the main session, tokens, time, and what I corrected afterwards.
+3. List every rule, stop and capability it has now, safeguards first. All of them must survive.
+4. Work on a copy. One idea per loop. Test each on past cases, and tell me what you expected and what happened.
+5. When you are done, have a fresh agent review the change against that list, then test once on the sessions you set aside.
+6. Report before and after. Mark each number as measured or projected, and say what got worse. Install nothing until I say yes.
+```
+
+## What I'd Tell You Now
+
+"Not proven" has to be a possible answer, since nothing in these four loops was measured at 5x. And write the safeguards down even when your goal has nothing to do with them, because a rewrite can loosen the ones you never mentioned.
+
+## What's Next
+
+I'm waiting on the `writing-plans` run, the first full pass on a real skill. The four rebuilt skills also get a check-back after about ten real uses each. `/deep-research` hasn't been used since its rebuild, so it has no real-use numbers at all. `/wrap-up` is at 8, which puts its check-back about two sessions away.
