@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-27 - Backlog draft edits: Muse vs Qwen4 on Real Work (Home AI Lab #3)
+
+### What changed
+- **Changed** the cover to the tortoise and the hare: Muse Glimmer 1.5 hands in a small bundle at the review desk while Qwen4 35B sprints behind with a stack of paper five times as tall, reviewed by the Sgt Johnson sprite from the dashboard
+- **Changed** the job loop diagram: it now starts with the owner, who makes the cards and sets the order, and shows Col. Smithers as the adviser Sgt Johnson asks when stuck
+- **Changed** the note on edited models: it says who edited them and that results may differ from the models that come directly from the makers
+
+### What was learned
+- A familiar story carries a surprising result faster than a new metaphor, as long as the picture stays true to the numbers: the hare is not asleep, it carries more paper
+
 ## 2026-12-27 - Backlog draft: Muse vs Qwen4 on Real Work (Home AI Lab #3)
 
 ### What changed

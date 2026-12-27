@@ -11,7 +11,7 @@ series: Home AI Lab
 seriesOrder: 3
 schemaType: TechArticle
 coverImage: /blog/muse-glimmer-vs-qwen4-real-work/infographic.jpg
-coverImageAlt: "Illustrated cover for Home AI Lab part 3, headlined My slower AI model gets the job done sooner. Two roads lead to a review desk where a stern purple robot in a wide hat holds a clipboard. On the straight upper road, a calm teal robot labeled Muse Glimmer 1.5 is already handing in its parcel; its label says it writes slower and is now the everyday model. On the long winding lower road, an amber robot labeled Qwen4 35B sprints and sweats with its own parcel, still on the way; its label says it writes faster and is now the backup. A line under the headline says the faster one writes about five times as much per job. Along the bottom, three questions ask about mistakes, what the reviewer caught and what gets upgraded first."
+coverImageAlt: "Pixel art cover for Home AI Lab part 3, headlined My slower AI model gets the job done sooner. On a race track, a calm tortoise labeled Muse Glimmer 1.5, with the Muse logo on its blue shell, is already handing a small bundle of paper in at a desk under a checkered REVIEW arch, where Sgt Johnson waits with a clipboard. Well behind, a white hare labeled Qwen4 35B, wearing a Qwen logo race bib, sprints and sweats while carrying a wobbling stack of paper five times as tall. Its label says it writes faster and is now the backup, while the tortoise writes slower and is now the everyday model. A line under the headline says the faster one writes about five times as much per job. Three questions along the bottom ask about mistakes, what the reviewer caught and what gets upgraded first."
 ---
 
 [Last time](/blog/qwen4-vs-muse-glimmer-local-ai-test) I couldn't name a winner between Muse Glimmer 1.5 and Qwen4 35B. Since then both have done real tickets. Muse writes 189 tokens a second to Qwen4's 320 (a **token** is a word or a piece of one) and still finishes a pull request sooner. It's now my everyday coding model, with Qwen4 as backup.
@@ -75,7 +75,7 @@ Here are the files, so you can fetch the same ones.
 ![The two model cards on the dashboard, Muse Glimmer 1.5 marked as running now and Qwen4 35B marked as ready, with speed, coding test score and memory limit for each. These card numbers come from the earlier Part 2 tests, not from this comparison.](/blog/muse-glimmer-vs-qwen4-real-work/dashboard-model-cards.png)
 
 <Warning title="These Are Edited Models">
-Both files are "Heretic" versions with most refusals removed. Meta's usage policy forbids removing safety measures. Read what [the last post](/blog/qwen4-vs-muse-glimmer-local-ai-test) says about that before you download. Your results with the unedited originals may differ.
+Both files are "Heretic" versions, which means someone other than the maker removed most of the refusals. Results may differ with the models that come directly from Meta and the Qwen team.
 </Warning>
 
 ## How I Use Hermes
@@ -91,7 +91,7 @@ Hermes is the agent program, the layer that lets a model use tools and do a job.
 
 Only Dave runs on the local models, so everything in this comparison is about his work. His model costs nothing per token and has no usage limit, because it runs on the Mac. I haven't counted the power.
 
-A job starts as a card, which is a ticket in Jira. Dave writes the code in a sandbox, a walled-off space for running commands.
+A job starts with me. I make the cards, which are tickets in Jira, and I set the order. Dave picks one up and writes the code in a sandbox, a walled-off space for running commands.
 
 <Info title="Pull Request and Change Request">
 A **pull request** is a proposed change to the code that waits for someone to accept it. A **change request** is the reviewer sending it back with a list of things to fix.
@@ -99,7 +99,7 @@ A **pull request** is a proposed change to the code that waits for someone to ac
 
 <NightShiftReviewLoopDiagram />
 
-Sgt reads the diff against the card and either merges it or sends it back. The merge goes through a gate, a narrow tool that limits what Sgt can do on GitHub. [Part 3](/blog/hermes-deployment-part-3-accounts-keys-and-going-live) and [Part 4](/blog/hermes-deployment-part-4-the-night-shift-clocks-in) of the Hermes series go through it.
+Sgt reads the diff against the card and either merges it or sends it back. When Sgt is stuck, the question goes to Col. Smithers. The Colonel reads everybody's work, answers and leaves tips, but can't change a file. The merge goes through a gate, a narrow tool that limits what Sgt can do on GitHub. [Part 3](/blog/hermes-deployment-part-3-accounts-keys-and-going-live) and [Part 4](/blog/hermes-deployment-part-4-the-night-shift-clocks-in) of the Hermes series go through it.
 
 ## The Night Shift Hermes HQ Dashboard
 

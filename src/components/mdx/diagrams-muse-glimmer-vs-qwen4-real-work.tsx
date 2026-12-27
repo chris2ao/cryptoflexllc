@@ -171,7 +171,7 @@ export function MuseQwenWorkPerPullRequestDiagram({ caption }: DiagramProps) {
 
 /* ---------- 2. The review loop ---------- */
 
-const HOP = 5;
+const HOP = 4;
 
 /** A card that crosses one connector each time the loop reaches one of `starts`. */
 function hop(name: string, starts: number[], dx: number, dy: number): Anim {
@@ -198,37 +198,60 @@ function ring(name: string, windows: [number, number][]): Anim {
   return { name, frames: frames(name, stops), base: "opacity: 0;" };
 }
 
-const LOOP_CSS = motionCss(18, [
-  hop("mqn-h1", [7], 69, 0),
-  hop("mqn-h2", [17, 55], 69, 0),
-  hop("mqn-h3", [27, 65], 0, 108),
-  hop("mqn-h4", [37, 75], -69, 0),
-  hop("mqn-h5", [46], 0, -108),
-  hop("mqn-h6", [85], -69, 0),
-  ring("mqn-jira", [[1, 7]]),
-  ring("mqn-dave", [[12, 17], [51, 55]]),
-  ring("mqn-pr", [[22, 27], [60, 65]]),
-  ring("mqn-checks", [[32, 37], [70, 75]]),
-  ring("mqn-sgt", [[42, 46], [80, 85]]),
-  ring("mqn-merged", [[90, 98]]),
+const LOOP_CSS = motionCss(24, [
+  hop("mqn-h0", [5], 45, 0),
+  hop("mqn-h1", [12], 45, 0),
+  hop("mqn-h2", [20, 63], 45, 0),
+  hop("mqn-h3", [27, 69], 0, 90),
+  hop("mqn-h4", [34, 75], -45, 0),
+  hop("mqn-ask", [41], 0, 90),
+  hop("mqn-answer", [49], 0, -90),
+  hop("mqn-h5", [55], 0, -90),
+  hop("mqn-h6", [82], -45, 0),
+  ring("mqn-me", [[1, 5]]),
+  ring("mqn-jira", [[9, 12]]),
+  ring("mqn-dave", [[16, 20], [59, 63]]),
+  ring("mqn-pr", [[24, 27], [67, 69]]),
+  ring("mqn-checks", [[31, 34], [73, 75]]),
+  ring("mqn-sgt", [[38, 41], [53, 55], [79, 82]]),
+  ring("mqn-col", [[45, 49]]),
+  ring("mqn-merged", [[86, 98]]),
 ]);
 
+/** Four columns and three rows: the job goes along the top, back along the middle, and the adviser sits below Sgt. */
+const NODE_W = 176;
+const NODE_H = 92;
+
 const NODES = [
-  { key: "jira", x: 20, y: 66, accent: "muted", title: "Jira card", sub: ["made ready"] },
-  { key: "dave", x: 323, y: 66, accent: "violet", title: "Dave, developer", sub: ["local model,", "codes in a sandbox"] },
-  { key: "pr", x: 626, y: 66, accent: "cyan", title: "Pull request", sub: ["a proposed change"] },
-  { key: "checks", x: 626, y: 270, accent: "cyan", title: "GitHub checks", sub: ["they run on it"] },
-  { key: "sgt", x: 323, y: 270, accent: "amber", title: "Sgt Johnson reviews", sub: ["reads the diff", "against the card"] },
-  { key: "merged", x: 20, y: 270, accent: "emerald", title: "Merged", sub: ["through a gate"] },
+  { key: "me", x: 20, y: 62, accent: "emerald", title: "Me", sub: ["I make the cards", "and set the order"] },
+  { key: "jira", x: 241, y: 62, accent: "muted", title: "Jira card", sub: ["one job,", "made ready"] },
+  { key: "dave", x: 462, y: 62, accent: "violet", title: "Dave", sub: ["local model,", "codes in a sandbox"] },
+  { key: "pr", x: 683, y: 62, accent: "cyan", title: "Pull request", sub: ["a proposed change"] },
+  { key: "checks", x: 683, y: 244, accent: "cyan", title: "GitHub checks", sub: ["they run on it"] },
+  { key: "sgt", x: 462, y: 244, accent: "amber", title: "Sgt Johnson", sub: ["reviews the diff", "against the card"] },
+  { key: "merged", x: 241, y: 244, accent: "emerald", title: "Merged", sub: ["through a gate"] },
+  { key: "col", x: 462, y: 426, accent: "violet", title: "Col. Smithers", sub: ["the adviser, can't", "change a file"] },
 ] as const;
 
 const HOPS = [
-  { cls: "mqn-h1", x: 254, y: 114 },
-  { cls: "mqn-h2", x: 557, y: 114 },
-  { cls: "mqn-h3", x: 743, y: 162 },
-  { cls: "mqn-h4", x: 626, y: 318 },
-  { cls: "mqn-h5", x: 440, y: 270 },
-  { cls: "mqn-h6", x: 323, y: 318 },
+  { cls: "mqn-h0", x: 196, y: 108 },
+  { cls: "mqn-h1", x: 417, y: 108 },
+  { cls: "mqn-h2", x: 638, y: 108 },
+  { cls: "mqn-h3", x: 771, y: 154 },
+  { cls: "mqn-h4", x: 683, y: 290 },
+  { cls: "mqn-ask", x: 520, y: 336 },
+  { cls: "mqn-answer", x: 580, y: 426 },
+  { cls: "mqn-h5", x: 550, y: 244 },
+  { cls: "mqn-h6", x: 462, y: 290 },
+] as const;
+
+const NOTES = [
+  { x: 562, y: 194, anchor: "start", tone: "fill-warning", lines: ["change request:", "a list of changes"] },
+  { x: 538, y: 204, anchor: "end", tone: "fill-muted-foreground", lines: ["Dave fixes it"] },
+  { x: 506, y: 376, anchor: "end", tone: "fill-muted-foreground", lines: ["only when stuck:", "Sgt asks"] },
+  { x: 594, y: 386, anchor: "start", tone: "fill-muted-foreground", lines: ["he answers"] },
+  { x: 683, y: 456, anchor: "start", tone: "fill-muted-foreground", lines: ["He also reads", "their work and", "leaves tips."] },
+  { x: 20, y: 456, anchor: "start", tone: "fill-muted-foreground", lines: ["Only Dave runs on the local model.", "Sgt and the Colonel use", "cloud models."] },
 ] as const;
 
 export function NightShiftReviewLoopDiagram({ caption }: DiagramProps) {
@@ -236,13 +259,13 @@ export function NightShiftReviewLoopDiagram({ caption }: DiagramProps) {
     <DiagramLightbox
       caption={
         caption ??
-        "How a job travels. Dave writes the code on the local model and opens a pull request. After GitHub's checks, Sgt Johnson either merges it through a gate or sends it back with a list of changes, and it goes round again."
+        "How a job travels. I make the Jira card, Dave writes the code on the local model and opens a pull request. After GitHub's checks, Sgt Johnson either merges it through a gate or sends it back with a list of changes. Col. Smithers steps in only when Sgt is stuck."
       }
     >
       <EditorialFrame
         id="mqn-loop"
         w={880}
-        h={456}
+        h={576}
         eyebrow="How A Job Travels"
         chips={[{ label: "Review before merge", accent: "amber" }]}
         footerRight="The Night Shift"
@@ -251,31 +274,28 @@ export function NightShiftReviewLoopDiagram({ caption }: DiagramProps) {
 
         {NODES.map((n) => (
           <g key={n.key}>
-            <NodePanel x={n.x} y={n.y} w={234} h={96} accent={n.accent} emphasis={n.key === "sgt"} title={n.title} titleSize={18} sub={[...n.sub]} subSize={14} />
-            <rect x={n.x - 5} y={n.y - 5} width={244} height={106} rx={13} fill="none" className={`mqn-${n.key} stroke-primary`} strokeWidth="3" />
+            <NodePanel x={n.x} y={n.y} w={NODE_W} h={NODE_H} accent={n.accent} emphasis={n.key === "sgt"} title={n.title} titleSize={18} sub={[...n.sub]} subSize={14} />
+            <rect x={n.x - 5} y={n.y - 5} width={NODE_W + 10} height={NODE_H + 10} rx={13} fill="none" className={`mqn-${n.key} stroke-primary`} strokeWidth="3" />
           </g>
         ))}
 
-        <FlowLine id="mqn-loop" d="M254,114 L323,114" accent="cyan" width={2} />
-        <FlowLine id="mqn-loop" d="M557,114 L626,114" accent="cyan" width={2} />
-        <FlowLine id="mqn-loop" d="M743,162 L743,270" accent="cyan" width={2} />
-        <FlowLine id="mqn-loop" d="M626,318 L557,318" accent="cyan" width={2} />
-        <FlowLine id="mqn-loop" d="M440,270 L440,162" accent="amber" dashed width={2.5} />
-        <FlowLine id="mqn-loop" d="M323,318 L254,318" accent="emerald" width={2} />
+        <FlowLine id="mqn-loop" d="M196,108 L241,108" accent="cyan" width={2} />
+        <FlowLine id="mqn-loop" d="M417,108 L462,108" accent="cyan" width={2} />
+        <FlowLine id="mqn-loop" d="M638,108 L683,108" accent="cyan" width={2} />
+        <FlowLine id="mqn-loop" d="M771,154 L771,244" accent="cyan" width={2} />
+        <FlowLine id="mqn-loop" d="M683,290 L638,290" accent="cyan" width={2} />
+        <FlowLine id="mqn-loop" d="M550,244 L550,154" accent="amber" dashed width={2.5} />
+        <FlowLine id="mqn-loop" d="M462,290 L417,290" accent="emerald" width={2} />
+        <FlowLine id="mqn-loop" d="M520,336 L520,426" accent="violet" dashed width={2} />
+        <FlowLine id="mqn-loop" d="M580,426 L580,336" accent="violet" dashed width={2} />
 
-        <text x={458} y={210} className="fill-warning font-mono font-semibold" style={{ fontSize: 14 }}>
-          change request:
-        </text>
-        <text x={458} y={230} className="fill-warning font-mono" style={{ fontSize: 14 }}>
-          a list of changes
-        </text>
-        <text x={422} y={220} textAnchor="end" className="fill-muted-foreground font-mono" style={{ fontSize: 14 }}>
-          Dave fixes it
-        </text>
-
-        <text x={440} y={398} textAnchor="middle" className="fill-muted-foreground font-mono" style={{ fontSize: 14 }}>
-          Only Dave runs on the local model. The reviewer uses a cloud model.
-        </text>
+        {NOTES.map((note) =>
+          note.lines.map((line, i) => (
+            <text key={line} x={note.x} y={note.y + i * 20} textAnchor={note.anchor} className={`${note.tone} font-mono`} style={{ fontSize: 14 }}>
+              {line}
+            </text>
+          )),
+        )}
 
         {HOPS.map((h) => (
           <g key={h.cls} className={h.cls}>
