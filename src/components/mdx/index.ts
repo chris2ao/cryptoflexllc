@@ -387,3 +387,11 @@ export {
   SkillOwnCostSplitDiagram,
   FourLoopsScoreboardDiagram,
 } from "./diagrams-claude-harness-modernization-5-improve-skill-loop.part2";
+export {
+  MuseQwenWorkPerPullRequestDiagram,
+  NightShiftReviewLoopDiagram,
+  MuseQwenRequestLimitDiagram,
+} from "./diagrams-muse-glimmer-vs-qwen4-real-work";
+export {
+  MuseUpgradeOptionsDiagram,
+} from "./diagrams-muse-glimmer-vs-qwen4-real-work.part2";

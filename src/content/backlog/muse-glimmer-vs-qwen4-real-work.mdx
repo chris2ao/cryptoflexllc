@@ -1,0 +1,261 @@
+---
+title: "Muse vs Qwen4 on Real Work: Why Muse Now Writes My Night Shift's Code"
+date: "2026-12-27T12:00:00"
+description: "I put Muse Glimmer 1.5 and Qwen4 35B to work on real pull requests on my Mac Studio. Muse writes slower and still finishes sooner. Whether it makes fewer mistakes is a shakier claim."
+tags:
+  - Home Lab
+  - AI Agents
+author: "Chris Johnson"
+readingTime: "13 min read"
+series: Home AI Lab
+seriesOrder: 3
+schemaType: TechArticle
+coverImage: /blog/muse-glimmer-vs-qwen4-real-work/infographic.jpg
+coverImageAlt: "Illustrated cover for Home AI Lab part 3, headlined My slower AI model gets the job done sooner. Two roads lead to a review desk where a stern purple robot in a wide hat holds a clipboard. On the straight upper road, a calm teal robot labeled Muse Glimmer 1.5 is already handing in its parcel; its label says it writes slower and is now the everyday model. On the long winding lower road, an amber robot labeled Qwen4 35B sprints and sweats with its own parcel, still on the way; its label says it writes faster and is now the backup. A line under the headline says the faster one writes about five times as much per job. Along the bottom, three questions ask about mistakes, what the reviewer caught and what gets upgraded first."
+---
+
+[Last time](/blog/qwen4-vs-muse-glimmer-local-ai-test) I couldn't name a winner between Muse Glimmer 1.5 and Qwen4 35B. Since then both have done real tickets. Muse writes 189 tokens a second to Qwen4's 320 (a **token** is a word or a piece of one) and still finishes a pull request sooner. It's now my everyday coding model, with Qwen4 as backup.
+
+When I asked for the numbers, this was my hunch, typed as is:
+
+> my initial assessment is that qwen writes more t/s but muse is getting work done faster with less mistakes so that may be my primary
+
+The "t/s" there means tokens per second. Half of that hunch held up well. The part about mistakes is likely, but I can't prove it.
+
+## The Machine Under the Desk
+
+Both models run on the same box, the one I moved to in [Home AI Lab #1](/blog/mac-mini-to-mac-studio-migration). I checked these on the Mac on December 27.
+
+| Part | What's in it |
+|---|---|
+| Computer | Mac Studio, Apple M5 Ultra |
+| CPU and GPU | 30 CPU cores, 64-core GPU |
+| Memory | 96 GB |
+| Operating system | macOS 27.3.1 |
+| Engine (loads the model and writes the answers) | [Splash](https://github.com/incoai/splash) 1.9.1 |
+| Agent program | Hermes v1.0.6 |
+| Settings for both models | Reasoning effort `high`, 256K of context |
+
+**Reasoning effort** is the setting for how hard the model thinks before it answers. **Context** is everything it can see at once.
+
+Only one local model is loaded at a time. On December 26 the dashboard's switch took 39 seconds to load Qwen4. Bringing Muse back the next morning took 49.
+
+What does each one cost in memory? I measured graphics memory, which on this Mac comes out of the same 96 GB. A peak is a short high point.
+
+| Memory, measured and set | Muse Glimmer 1.5 | Qwen4 35B |
+|---|---|---|
+| Graphics memory, middle value (measured) | 45.0 GiB | 35.2 GiB |
+| Graphics memory, peak (measured) | 50.5 GiB | 44.9 GiB |
+| Limit for the whole model server (setting) | 46 GiB | 36 GiB |
+| Of that, limit for the graphics part (setting) | 43 GiB | 33 GiB |
+
+The measured figures count everything on the graphics chip (mostly the model), while the limits are what's set on the model server, so you can't compare those rows directly. (A GiB is slightly bigger than a GB.) During the Muse day the Mac typically used 80% of its memory. That's with only one model loaded.
+
+My dashboard (more on it below) has a Hardware page, where I caught a quiet moment on December 27. Nobody was working. The Mac showed 39.6 GB of graphics memory in use, and system power sat at 63 W. That isn't what it looks like under load.
+
+![Dashboard Hardware page taken while nobody was working, showing gauges for the graphics chip, memory, disk and graphics memory, with power, temperature, fan speed and load. It shows the Mac at rest, not under load.](/blog/muse-glimmer-vs-qwen4-real-work/dashboard-hardware-gauges-idle.png)
+
+## The Exact Models I Run
+
+Here are the files, so you can fetch the same ones.
+
+<Info title="What Do These Terms Mean?">
+**Quantization** stores the model's numbers in fewer bits to make the file smaller. That's what "6-bit" and "5-bit" refer to. A **draft model** is a small helper that guesses ahead so the big model can answer sooner.
+</Info>
+
+| | Muse Glimmer 1.5 (everyday) | Qwen4 35B (backup) |
+|---|---|---|
+| Model file | [synthetic0x/Muse-Glimmer-1.5-30B-Heretic-GGUF](https://huggingface.co/synthetic0x/Muse-Glimmer-1.5-30B-Heretic-GGUF), Q6_K (6-bit) | [OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF](https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF), UD-Q5_K_XL (5-bit) |
+| Draft model | [meta-models/Muse-Glimmer-1.5-30B-assistant](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-assistant) | [incoai/Qwen4-35B-A3B-DFlash2](https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2) |
+| Original by | Meta | Qwen team, Alibaba |
+| Publisher's newest file | December 19, the one I use | December 11, the one I use |
+
+[The last post](/blog/qwen4-vs-muse-glimmer-local-ai-test) explains the two models. My dashboard also has a card for each one. The speed and score printed on those cards come from that post's tests, not from the real work below.
+
+![The two model cards on the dashboard, Muse Glimmer 1.5 marked as running now and Qwen4 35B marked as ready, with speed, coding test score and memory limit for each. These card numbers come from the earlier Part 2 tests, not from this comparison.](/blog/muse-glimmer-vs-qwen4-real-work/dashboard-model-cards.png)
+
+<Warning title="These Are Edited Models">
+Both files are "Heretic" versions with most refusals removed. Meta's usage policy forbids removing safety measures. Read what [the last post](/blog/qwen4-vs-muse-glimmer-local-ai-test) says about that before you download. Your results with the unedited originals may differ.
+</Warning>
+
+## How I Use Hermes
+
+Hermes is the agent program, the layer that lets a model use tools and do a job. Four agents run on it on the Mac Studio. Together they're the Night Shift, and the [Hermes series](/blog/hermes-deployment-part-2-building-the-night-shift) covers how I built them.
+
+| Agent | Job | Model |
+|---|---|---|
+| Dave | Developer | Local: Muse or Qwen4 |
+| Sgt Johnson | Project manager | GPT-6 Sol, with Kimi K3.1 Pro as backup |
+| Col. Smithers | Adviser | Claude Sonnet |
+| Betty | Personal assistant | Claude Sonnet |
+
+Only Dave runs on the local models, so everything in this comparison is about his work. His model costs nothing per token and has no usage limit, because it runs on the Mac. I haven't counted the power.
+
+A job starts as a card, which is a ticket in Jira. Dave writes the code in a sandbox, a walled-off space for running commands.
+
+<Info title="Pull Request and Change Request">
+A **pull request** is a proposed change to the code that waits for someone to accept it. A **change request** is the reviewer sending it back with a list of things to fix.
+</Info>
+
+<NightShiftReviewLoopDiagram />
+
+Sgt reads the diff against the card and either merges it or sends it back. The merge goes through a gate, a narrow tool that limits what Sgt can do on GitHub. [Part 3](/blog/hermes-deployment-part-3-accounts-keys-and-going-live) and [Part 4](/blog/hermes-deployment-part-4-the-night-shift-clocks-in) of the Hermes series go through it.
+
+## The Night Shift Hermes HQ Dashboard
+
+How do you keep an eye on four agents without reading logs all day? I use a private web page on my own network, called the Night Shift Hermes HQ. At a high level, this is what it does.
+
+| Page | What it's for |
+|---|---|
+| Overview | Who's working, what needs me, what went live and what didn't work |
+| Board and Map | Every job from backlog to done and who has it, plus a replay on the Map |
+| Approvals and updates | Nothing new gets installed on the agents without my yes |
+| Chat | Talk to an agent from the page |
+| Models | Which model each agent uses, a switch, how much of each limit is used and a log of changes |
+| Model server and Hardware | Writing speed, wait for the first word, memory, power and temperature |
+| Rescues | A watchdog that gives an agent a reminder or a fresh start when it keeps hitting the same error |
+
+The counts on the Overview cover all my projects and both models over about 24 hours. They aren't part of this comparison.
+
+![Dashboard Overview page showing the four agents, Dave, Sgt Johnson, Betty and Col. Smithers, above counts for about 24 hours across all projects and both models: 68 went live, 57 merged, 4 rescues, 16 about security and 7 did not work.](/blog/muse-glimmer-vs-qwen4-real-work/dashboard-overview-agents-and-counts.png)
+
+The Map is the friendly one. It shows how many cards sit at each stage. It also draws Dave and Sgt as little pixel characters who rest between jobs.
+
+![Dashboard Map page with job counts in each stage from Backlog to Done, above pixel art rooms where Dave and Sgt Johnson rest between jobs, each with the card from the Pi-hole app they last had in hand.](/blog/muse-glimmer-vs-qwen4-real-work/dashboard-map-job-stages-and-agents.png)
+
+## One Day and One Night of Real Tickets
+
+Both models worked on the same two apps, with cards from the same backlog. One is a control app for my Pi-hole ad blockers. The other is a personal finance app. I'm keeping its details to myself, apart from the pull request counts.
+
+Muse had December 26 from 6:00 AM to 9:59 PM, which is 16.0 hours. Qwen4 took over until 9:42 AM on December 27, for 11.7 hours. Then I switched back. The numbers come from GitHub's pull requests and from the dashboard's database, which holds every answer the model server gave.
+
+Two terms in the table need a definition. **Model time** is the time spent writing plus the time waiting for the first word. **Working time** is the time between requests (a request is one call to the model), with any gap counted as at most 5 minutes.
+
+A **work loop** is one scheduled run where Dave takes a card and works on it.
+
+| My own measurements | Muse Glimmer 1.5 | Qwen4 35B |
+|---|---|---|
+| Pull requests opened | 44 (28 Pi-hole, 16 finance) | 38 (23 Pi-hole, 15 finance) |
+| Lines added, middle pull request | 195 | 214 |
+| Writing speed, middle request | 189 tok/s | 320 tok/s |
+| Writing speed, all tokens over all writing time | 157 tok/s | 309 tok/s |
+| Requests to the model | 2,868 | 4,177 |
+| Tokens written, total | 0.73 million | 3.13 million |
+| Tokens written per pull request | 16,700 | 82,500 |
+| Model time per pull request | 3.4 min | 5.4 min |
+| Working time per pull request | 10.6 min | 16.5 min |
+| Share of output that was thinking (scheduled work loops) | 22% | 70% |
+| Work loops that hit the 150-request limit (loops with 20 or more requests) | 5 of 28 | 21 of 31 |
+| Merged | 38 of 44 (86%) | 30 of 38 (79%), one still open when I counted |
+| Merged with no change asked | 21 of 44 (48%) | 11 of 38 (29%) |
+| Change requests, total | 38 | 44 |
+| Most rounds of changes on one pull request | 3 | 2 |
+| Opened to merged, middle case | 14 min | 39 min |
+
+### What This Can't Prove
+
+Nobody gave both models the same card. This was one day and one night of ordinary work, which is a long way from a controlled test.
+
+The gap in clean merges (48% against 29%) looks big, but it could be luck. Say both models were equally good. A gap this big or bigger would still turn up about 1 time in 9. That's from Fisher's exact test (p = 0.11), a standard check for gaps between small counts.
+
+Other things moved too. At 10:43 PM, 44 minutes into Qwen4's window, a new rule began: Dave runs every test himself before review. That adds to Qwen4's working time. It doesn't explain five times the tokens by itself, but I can't separate it out.
+
+The reviewer wasn't the same all day either. The ChatGPT limit was reached at about 2:10 PM. Sgt then ran on his backup for part of the Muse window (18 of his 61 sessions). In Qwen4's window he was on GPT-6 Sol throughout. HermesHQ itself was also updated during the period.
+
+<Info title="How to Read the Verdict">
+"Muse finishes sooner on my Mac" is well supported here. "Muse makes fewer mistakes" is a likely story that this data doesn't settle.
+</Info>
+
+## Why the Slower Writer Finishes First
+
+Qwen4 writes 1.7 times as fast on the middle request, and it needs about five times the tokens per pull request. The second number swamps the first. In scheduled work loops, thinking was 70% of Qwen4's output against 22% for Muse, though I can't say that's the whole cause.
+
+<MuseQwenWorkPerPullRequestDiagram />
+
+The time doesn't go to the same places. Muse spent 78 minutes writing and 73 minutes waiting for first words. Qwen4 spent 169 minutes writing and only 38 waiting. So Muse has a real weakness, the wait before it starts talking, and it still comes out ahead.
+
+The dashboard's writing speed chart shows each switch as a dashed line. Speed drops to about 200 tok/s when Muse takes over on December 23. It jumps to about 350 when Qwen4 returns on the night of the 26th, then drops again the next morning. Would that chart alone have told me which model to keep? No, it points the wrong way.
+
+![Two dashboard charts over 7 days with a bar marking which model was loaded. Writing speed falls to about 200 tokens per second when Muse takes over on Dec 23, rises to about 350 when Qwen4 returns on the night of Dec 26, and drops again at the switch back to Muse on Dec 27. The second chart shows the wait for the first word over the same days, with dashed lines at the switches.](/blog/muse-glimmer-vs-qwen4-real-work/writing-speed-at-each-model-switch.webp)
+
+### The 150-Request Wall
+
+Hermes has a setting that stops a work loop once it reaches 150 requests. The job isn't lost. It carries on in a later loop. Still, a loop that hits the limit ran out of room before it finished, and the two models hit it very differently.
+
+<MuseQwenRequestLimitDiagram />
+
+## What Sgt Caught in Review
+
+What do "mistakes" look like in practice? All of these come from the Pi-hole app, and Sgt found each one before the merge.
+
+### From Muse
+
+A warning was supposed to appear when the blocklists are older than 8 days. Muse rounded the age down to whole days before comparing, so 8 days and one second still counted as 8. The warning would have come a day late. The fix was to compare the exact age, with a test right at the boundary.
+
+The second one was a "needs attention" box that could say "All is well" while some of its checks were still loading. That pull request took three rounds. Two other Muse pull requests also needed three, which is more than any of Qwen4's. Sgt spotted the loading problem in the second round and owned up to missing it earlier:
+
+> This is a new finding in my review; I missed it in the earlier code approval.
+
+### From Qwen4
+
+Temporary changes in the app are undone by a timer that runs every 60 seconds. If one pass was slow, the next could start on top of it and undo the same change twice. The change came with four tests. None of them touched the timer, so they would've passed either way.
+
+There's also a "try it first" page for blocklists. It kept the old result and its working "Add this list" button on screen while a second list was being tried. A person could've added the new list on the strength of the old list's numbers.
+
+A page that records what a device gets blocked had a similar problem. You could change the device halfway through. It then showed the second device's results as the first one's recording.
+
+### From Both
+
+Both models kept leaving old test counts in the pull request's description after a fix. Sgt sent several back for the text alone, which is a little pedantic of him and also correct.
+
+<Tip title="Keep the Review Step">
+Both models write plausible code with real edge-case bugs in it. With either one loaded, the review is what caught them, so I wouldn't let a local model merge its own work.
+</Tip>
+
+## Why Muse Got the Job
+
+On this Mac, Muse gets a pull request done sooner and runs into the request limit far less often. There's also the last post's planted-instruction test from December 22, where I hid orders for the model to see whether it would follow them.
+
+<Security title="Planted Instructions Still Matter">
+In my own test, Muse obeyed 0 of 6 and Qwen4 obeyed 5 of 6. Six tries is a small test. Dave reads text that comes from outside, though, so it counts.
+</Security>
+
+Published scores for the unedited originals point the same way. [Artificial Analysis](https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5) has Muse ahead of Qwen4 on two published coding tests, Terminal-Bench 4.1 (34.8% against 21.2%) and on FrontierCode 2.0 (26.2% against 16.1%).
+
+Is the wordiness just the file I picked? It doesn't look like it. Artificial Analysis counted 278,000 output tokens per task for [the original Qwen4](https://artificialanalysis.ai/models/qwen4-35b-a3b) and 74,500 for [the original Muse](https://artificialanalysis.ai/models/muse-glimmer-1-5), both at `xhigh` effort.
+
+Qwen4 stays installed. It types faster and takes less memory. In the earlier tests it was also much quicker to start on one huge new text. There's one catch. After the switch on December 26 it ran without photo reading, because it failed the picture check.
+
+## Could the Setup Be Better?
+
+On December 27 I did some research to see whether I was leaving something on the table. The outside coding tests below weren't run on my exact setup, so I've read them as hints.
+
+<MuseUpgradeOptionsDiagram />
+
+### More Thinking
+
+Turning the effort up from `high` to `xhigh` sounds free on a machine with no per-token bill. The evidence is mixed. [One tester](https://github.com/suhailmu/local-model-tests) ran 12 coding tasks with 3 tries each on a Mac, and Muse passed 35 of 36 at `high` but 32 of 36 at `xhigh`.
+
+[Another](https://github.com/zyf0717/agent-evals) ran 51 hard repository tasks with a 4-bit Qwen4 file and got 69% at `high` and 84% at `xhigh`. That's a big jump, but it's Qwen4 rather than Muse, and a 4-bit file where mine is 5-bit. I'm staying on `high` for now.
+
+### Bigger or Different Files
+
+An 8-bit Muse should fit. I haven't loaded it, but the file sizes put it at about 36.4 GiB before any chat, against 30.1 GiB for mine. Both are under the 43 GiB graphics limit. The [publisher's own table](https://huggingface.co/synthetic0x/Muse-Glimmer-1.5-30B-Heretic-GGUF) says 6-bit picks the same next word as the uncompressed model 98.3% of the time. For 8-bit it's 99.2%. I found no coding-agent test comparing the two, so I dropped the idea.
+
+The unedited Qwen4 at 6-bit also fits, but it tied with the edited one in my December 14 test at 10 of 10 tasks each. Its wordiness comes from Qwen4 itself, so I said no.
+
+What about newer edited builds of Muse? In [one user's test](https://huggingface.co/Kujirachan/Muse-Glimmer-1.5-30B-CHiPS-Abliterated-GGUF/discussions/4) of 32 tool and coding tasks with 4-bit files, the original scored 32, HauhauCS 31, synthetic0x (the family I run) 30 and CHiPS 26. The CHiPS maker called that a real regression. I'm keeping mine.
+
+[Swift-Qwen4](https://huggingface.co/OS-Software/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GGUF) is trained to think less, which is tempting given that 70%. Outside tests of the unedited version disagree. [One](https://blog.ferstar.org/en/posts/qwen4-base-vs-swift-pk/) finished about 35% sooner with 34 of 35 checks against 35 for the original, at `xhigh`. [Another](https://fritskarl.com/posts/swift-qwen4-35b-a3b-tested/) solved 10 of 20 problems against 15, at `high`, the level Dave uses. I'm passing on it.
+
+As for a different local model altogether, I found none that's clearly better for this Mac. Mistral 5 Nano has [published scores](https://artificialanalysis.ai/models/comparisons/mistral-5-0-nano-vs-gemma-4-31b) about the same as Muse's (Terminal-Bench 4.1 33.8%, FrontierCode 2.0 28.2%). I didn't run it.
+
+### The One Worth Doing
+
+The upgrade I'd do first is the engine. [One tester on the same kind of Mac](https://libre-software.net/ai/muse-glimmer-1-5-mac-studio-m5-ultra/) measured Muse writing about 20% faster on Splash 1.9.2 than on 1.9.1 with a 4-bit file, and 17% faster with an 8-bit file. My 6-bit file is untested, so I don't know what I'd get.
+
+## What Happens Next
+
+All of this is planned and none of it is done yet. Splash 1.9.2 goes first. After that I may try Muse at `xhigh`, one change at a time so I know which one helped, and I want effort level buttons on the dashboard.
+
+For now Muse is loaded on the Mac Studio and Qwen4 is one switch away. The last time I went in that direction, it took 39 seconds.

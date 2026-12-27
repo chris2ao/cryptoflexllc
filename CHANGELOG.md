@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-27 - Backlog draft: Muse vs Qwen4 on Real Work (Home AI Lab #3)
+
+### What changed
+- **Added** a backlog draft that follows up on the Qwen4 vs Muse Glimmer test: one day and one night of real pull requests with each local model on the Mac Studio
+- **Added** four animated diagrams: tokens and time per pull request, how a job travels from card to merge, work loops that hit the 150-request limit, and the upgrade options that were checked
+- **Added** a cover and five cropped screenshots of the Night Shift dashboard
+
+### What was learned
+- The slower writer finished sooner: Qwen4 wrote 1.7 times as fast but needed about five times the tokens per pull request
+- Fewer mistakes with Muse is likely but not proven: the gap in clean merges could still be luck (p = 0.11)
+- Dashboard screenshots need a crop and a text check before they go public, because job titles and account details sit next to the useful numbers
+
 ## 2026-12-26 - Backlog Draft: First Real Run of the Skill Loop
 
 ### What changed

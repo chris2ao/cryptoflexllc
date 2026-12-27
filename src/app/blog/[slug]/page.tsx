@@ -257,6 +257,10 @@ import {
   ConversationRereadDiagram,
   SkillImprovementLoopDiagram,
   SealedCasesDiagram,
+  MuseUpgradeOptionsDiagram,
+  MuseQwenWorkPerPullRequestDiagram,
+  NightShiftReviewLoopDiagram,
+  MuseQwenRequestLimitDiagram,
 } from "@/components/mdx";
 import {
   getAllPosts,
@@ -723,6 +727,10 @@ export default async function BlogPostPage({ params }: Props) {
                     ConversationRereadDiagram,
                     SkillImprovementLoopDiagram,
                     SealedCasesDiagram,
+                    MuseUpgradeOptionsDiagram,
+                    MuseQwenWorkPerPullRequestDiagram,
+                    NightShiftReviewLoopDiagram,
+                    MuseQwenRequestLimitDiagram,
                     YouTubeEmbed,
                     img: ImageLightbox,
                   }}

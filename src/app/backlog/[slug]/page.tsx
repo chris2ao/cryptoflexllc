@@ -273,6 +273,10 @@ import {
   ConversationRereadDiagram,
   SkillImprovementLoopDiagram,
   SealedCasesDiagram,
+  MuseUpgradeOptionsDiagram,
+  MuseQwenWorkPerPullRequestDiagram,
+  NightShiftReviewLoopDiagram,
+  MuseQwenRequestLimitDiagram,
 } from "@/components/mdx";
 
 export const dynamic = "force-dynamic";
@@ -661,6 +665,10 @@ export default async function BacklogPostPage({ params }: Props) {
               ConversationRereadDiagram,
               SkillImprovementLoopDiagram,
               SealedCasesDiagram,
+              MuseUpgradeOptionsDiagram,
+              MuseQwenWorkPerPullRequestDiagram,
+              NightShiftReviewLoopDiagram,
+              MuseQwenRequestLimitDiagram,
               YouTubeEmbed,
               img: ImageLightbox,
             }}
