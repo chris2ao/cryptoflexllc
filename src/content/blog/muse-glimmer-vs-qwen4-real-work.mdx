@@ -106,7 +106,7 @@ Hermes is the agent program, the layer that lets a model use tools and do a job.
 
 Only Dave runs on the local models, so everything in this comparison is about his work. His model costs nothing per token and has no usage limit, because it runs on the Mac. I haven't counted the power.
 
-A job starts with me. I make the cards, which are tickets in Jira, and I set the order. Dave picks one up and writes the code in a sandbox, a walled-off space for running commands.
+A job starts with me. I bring the idea, then I either plan the project myself or hand it to Sgt Johnson to plan. Both ways it ends up as cards, which are tickets in Jira. I hardly ever give Dave work myself. Sgt goes over the plan and assigns the jobs, and Dave writes the code in a sandbox, a walled-off space for running commands.
 
 <Info title="Pull Request and Change Request">
 A **pull request** is a proposed change to the code that waits for someone to accept it. A **change request** is the reviewer sending it back with a list of things to fix.
@@ -114,7 +114,7 @@ A **pull request** is a proposed change to the code that waits for someone to ac
 
 <NightShiftReviewLoopDiagram />
 
-Sgt reads the diff against the card and either merges it or sends it back. When Sgt is stuck, the question goes to Col. Smithers. The Colonel reads everybody's work, answers and leaves tips, but can't change a file. The merge goes through a gate, a narrow tool that limits what Sgt can do on GitHub. [Part 3](/blog/hermes-deployment-part-3-accounts-keys-and-going-live) and [Part 4](/blog/hermes-deployment-part-4-the-night-shift-clocks-in) of the Hermes series go through it.
+Sgt reads the diff against the card and either merges it or sends it back. When Sgt is stuck, the question goes to Col. Smithers, who can answer it or approve what Sgt needs. If he can't, it comes back to me. The Colonel also reads everybody's work and leaves tips, but can't change a file. The merge goes through a gate, a narrow tool that limits what Sgt can do on GitHub. [Part 3](/blog/hermes-deployment-part-3-accounts-keys-and-going-live) and [Part 4](/blog/hermes-deployment-part-4-the-night-shift-clocks-in) of the Hermes series go through it.
 
 ## The Night Shift Hermes HQ Dashboard
 
