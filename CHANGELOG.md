@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-27 - Backlog draft cover: Dave on both roads (Home AI Lab #3)
+
+### What changed
+- **Changed** the cover back to the two roads that end at one review desk, now with the dashboard's own sprites: Dave in a Muse hoodie on the straight road, Dave in a Qwen bib on the winding one, and Sgt Johnson as the reviewer
+- **Changed** the picture description and the cover register to match
+
+### What was learned
+- When only the characters should change, start from the old source file and swap them there, so that the layout people liked stays as it is
+
 ## 2026-12-27 - Backlog draft edits: Muse vs Qwen4 on Real Work (Home AI Lab #3)
 
 ### What changed
