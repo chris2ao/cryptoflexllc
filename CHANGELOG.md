@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-28 - It Looks Like a Game, but It Runs My AI Agents: Build Your Own Hermes HQ
+
+### What changed
+- **Added** a backlog draft, Hermes Deployment part 6: the story of the Night Shift Hermes HQ dashboard and a build guide in six steps (see, understand, watch, approve, switch, talk), each with what to lock first.
+- **Added** a one-file, read-only starter page for Hermes users, printed whole in the post.
+- **Added** 17 dashboard pictures (two animated, two from the running dashboard, the rest with invented data), four animated diagrams and a pixel-art cover.
+
+### What was learned
+- A hook has to cover everything the reader can do with the thing. The first two covers were replaced: one told an inside detail of the build, the other showed only the watching.
+- The site prints a picture's alt text as its caption, so an extra italic caption doubles it.
+- A cover replaced under the same file name keeps showing from the local Next.js image cache until that is cleared.
+
 ## 2026-12-27 - Backlog draft cover: Dave on both roads (Home AI Lab #3)
 
 ### What changed

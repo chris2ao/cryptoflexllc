@@ -395,3 +395,11 @@ export {
 export {
   MuseUpgradeOptionsDiagram,
 } from "./diagrams-muse-glimmer-vs-qwen4-real-work.part2";
+export {
+  DashboardSixStepsDiagram,
+  DashboardDataPathDiagram,
+  LifeOfOneTapDiagram,
+} from "./diagrams-night-shift-dashboard-build-guide";
+export {
+  WhereYourWordsGoDiagram,
+} from "./diagrams-night-shift-dashboard-build-guide.part2";

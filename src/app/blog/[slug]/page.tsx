@@ -261,6 +261,10 @@ import {
   MuseQwenWorkPerPullRequestDiagram,
   NightShiftReviewLoopDiagram,
   MuseQwenRequestLimitDiagram,
+  WhereYourWordsGoDiagram,
+  DashboardSixStepsDiagram,
+  DashboardDataPathDiagram,
+  LifeOfOneTapDiagram,
 } from "@/components/mdx";
 import {
   getAllPosts,
@@ -731,6 +735,10 @@ export default async function BlogPostPage({ params }: Props) {
                     MuseQwenWorkPerPullRequestDiagram,
                     NightShiftReviewLoopDiagram,
                     MuseQwenRequestLimitDiagram,
+                    WhereYourWordsGoDiagram,
+                    DashboardSixStepsDiagram,
+                    DashboardDataPathDiagram,
+                    LifeOfOneTapDiagram,
                     YouTubeEmbed,
                     img: ImageLightbox,
                   }}

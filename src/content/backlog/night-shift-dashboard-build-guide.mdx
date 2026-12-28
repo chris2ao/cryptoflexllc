@@ -1,0 +1,573 @@
+---
+title: "It Looks Like a Game, but It Runs My AI Agents: Build Your Own Hermes HQ"
+date: "2026-12-28"
+description: "Four AI agents work in pixel rooms on my dashboard. I watch them, approve what goes live, switch their models and chat with them there. Here's how to build your own, one locked step at a time."
+tags:
+  - Home Lab
+  - Security
+  - AI Agents
+author: "Chris Johnson"
+readingTime: "25 min read"
+series: Hermes Deployment
+seriesOrder: 6
+schemaType: TechArticle
+coverImage: /blog/night-shift-dashboard-build-guide/infographic.jpg
+coverImageAlt: "Cover graphic for part 6 of the Hermes Deployment series. The headline reads: It looks like a game. It runs my AI agents. Below it: Watch them work, approve what goes live, switch their models and talk to them. A pixel-art night room at 3:52 AM shows four AI agents: Dave typing at his desk, Sgt Johnson standing with a clipboard and a pink arrow over his hat, Betty asleep in bed, and Col. Smithers writing at his desk. Under the room is a game-style dialogue box in which Sgt Johnson says: The new version passed its checks. Can it go live? The choices are Approve, which is highlighted in pink, Deny, and Talk to Sgt."
+---
+
+The one in the headphones is Dave. He writes code for my home apps. The man in the hat is Sgt Johnson, who reviews Dave's work and merges it.
+
+![The top of the Map, animated: Dave types, Sgt Johnson sits in his armchair, and the strip counts the cards in each stage. The pink words are what's waiting on me. Invented data.](/blog/night-shift-dashboard-build-guide/map-live.webp)
+
+It looks like a game, but the choices are real. When I press Approve, a new version goes live. When I pick another model, Dave comes back with a different brain. And when I type to one of them, that agent answers.
+
+The page is called the Night Shift Hermes HQ, and it's how I run four AI agents on one Mac Studio. It began as an observability project, because finding out what they'd done meant reading logs. Nine days after the first design I could watch them, answer them and talk to them in one place.
+
+This is its story and a build guide. If you already run Hermes (the agent program that lets a model use tools and hold down a job), you can have a first page of your own tonight, from one Python file.
+
+The series so far covers [the research](/blog/hermes-deployment-part-1-research-that-changed-the-plan), [the build](/blog/hermes-deployment-part-2-building-the-night-shift), [the accounts and keys](/blog/hermes-deployment-part-3-accounts-keys-and-going-live), [the first working nights](/blog/hermes-deployment-part-4-the-night-shift-clocks-in) and [the pixel offices](/blog/night-shift-agent-sprites).
+
+## Should You Even Build One?
+
+Maybe not. Hermes ships a dashboard of its own (`hermes dashboard`), and there are ready-made ones such as [hermes-webui](https://github.com/nesquena/hermes-webui) and [Hermes Control Interface](https://github.com/xaspx/hermes-control-interface). I haven't tested those two. If one shows what you need, use it and keep your weekend.
+
+Mine exists because the setup is odd: four agents in four separate macOS accounts, plus homegrown tools no ready-made page knows about. The **merge gate** is a service of my own that merges the agents' pull requests and keeps a log of it. The **watchdog** texts me when something looks off.
+
+| Agent | Job |
+|---|---|
+| Dave | Developer, on a local model |
+| Sgt Johnson | Project manager, reviews and merges |
+| Betty | Personal assistant |
+| Col. Smithers | Joined December 25, unblocks and decides |
+
+All four run on Hermes 1.0.6. The code is in a private repo, `HermesHQ`, so you get the patterns, real excerpts and one complete starter script.
+
+<Info title="How the Pictures Were Made">
+**Invented data** means the real page code fed by a demo script and test helpers. **Live** means my running dashboard on December 28 at about 3 AM Eastern, cropped to parts with nothing private in them. The apps `recipe-box` and `plant-diary` don't exist. Each caption says which kind you're looking at.
+</Info>
+
+Pink shows up only where I'm needed, on a dark teal page. If you see pink, somebody is waiting on me or something's wrong.
+
+## Six Steps, and You Can Stop at Any of Them
+
+The first three steps show what's happening and what already happened. The last three let the page act, which is when it matters most that somebody writes down who said yes. Each step has a lock you put in place before you climb it, and every one is a fine place to stop.
+
+<DashboardSixStepsDiagram />
+
+They're ordered by how much the page is allowed to do, not by the calendar. Approvals went live on December 22, a day before the pixel offices, but watching is a much smaller power than approving, so it sits lower.
+
+To show what each step gives you, one small job runs through all six. I made it up, and it's the job in most of the pictures: the search in a recipe app should find ingredients, not only titles. Dave picks it up at 1:48 AM.
+
+## The Plumbing Under All Six
+
+Before the page, watchdog texts were the only signal I got without opening a log. What does it take to read their private homes while keeping them away from the page?
+
+<DashboardDataPathDiagram />
+
+The collector runs as **root** (the Mac's all-powerful account) because only root can read every source. It stays running, as a background service that starts with the machine, because agent activity needs refreshing every few seconds.
+
+Root still never opens a file an agent can write. A small reader runs as that agent, and the collector treats every byte it prints as the agent's to choose. Line length, queue size, silence and error text have limits, only known keys get through, and anything that looks like a key or password is masked.
+
+The store is SQLite (a database in a single file), mode 700 on the folder and 600 on the file, so only my account can read it. It sits outside the repo and the nightly backup because it holds my assistant's private text. Numbers are kept 30 days, message text 7 days and record entries a year.
+
+The web server runs as me, never as root, so a page change is just edit and reload, with no sudo. It listens only on `127.0.0.1` (this machine and nothing else). **Tailscale**, a private network between my own devices, carries it to my phone, and its Serve feature tells the server who's asking. Host names and my login reach the server through environment variables, because every account can read another process's command line with `ps`.
+
+The front end is plain HTML, CSS and JavaScript. There's no build step and no packages. A strict content security policy (the browser's rule about where a page may load things from) means agent text can't pull anything in. Root-side code is Python 3.9 standard library only.
+
+Requests are checked too. The `Host` header has to be the server's own name, and cross-site requests are refused (a plain link open is fine).
+
+### Colors and a Few House Rules
+
+The design note reads "Our colours and type, their structure", where "their" is a friend's dashboard, so there are tabs down the left and dense panels. The ground is `#031820`, panels are `#082b37`, text is `#dff3fa` and pink is `#ff2e7e`. Two house rules matter more than any of that. The wall view, meant for a spare screen, shows no words an agent chose, since anybody in the room can read it. And a button works only after its row has been still and in sight for 1.5 seconds, so nothing can bait a double tap onto Approve.
+
+## Step 1: See
+
+This is where it started, on December 18 at 2:18 PM:
+
+> Ok we need to do some work on visualizing observability of my Hermes setup. I want to have monitoring of agent activity, local LM metrics, security alerts, warnings, logs, tracking of work being done by agents like PRs and Merged items, activity on the merge gate etc.
+
+The same message brought up that friend's dashboard: "I don't want to take the design, we have our own design language but I do want to have all of those capabilities".
+
+The first version had seven tabs: Overview, Agents (with live text), Model server, Hardware, Pull requests and merge gate, Alerts and guards, and Logs. It was installed on December 19, and the GitHub part followed a day later. Agent status refreshes within about 10 seconds.
+
+### Where the Data Lives
+
+So what do you have to collect? The interesting part is already on your disk. Each agent's Hermes home holds these:
+
+- `state.db`, table `sessions`: `id`, `title`, `model`, `source`, `created_source`, `started_at`, `last_activity_at`, `last_activity_description`, `input_tokens`, `output_tokens`, `message_count`, `tool_call_count`, `api_call_count`, `estimated_cost_usd`, `hidden`
+- `state.db`, table `messages`: `id`, `session_id`, `role`, `content`, `tool_calls`, `tool_call_id`, `tool_name`, `timestamp`, `finish_reason`, `active`, `display_kind`, `_compressed_summary`
+- `state.db`, table `gateway_heartbeats`: `last_heartbeat`
+- `kanban.db`, table `tasks`: `id`, `title`, `status`, `assignee`, `created_at`, `started_at`, `completed_at`
+- `cron/executions.db`, table `executions`: `job_id`, `status`, `claimed_at`, `started_at`, `finished_at`
+- `cron/jobs.json`, a plain file: job names, schedule, next run
+
+A **gateway** is the long-running Hermes process an agent lives in, and `cron` holds its scheduled jobs. These names come from 1.0.6, so check yours if you're on another version.
+
+Some things aren't Hermes at all. Writing speed comes from the model server's log (llama.cpp or Splash), service state from `launchctl print`, hardware from macOS tools, and pull requests from GitHub's API with a read-only token. Hermes also writes `agent.log`, `errors.log` and `gateway.log`, which the dashboard doesn't read.
+
+Very little leaves an agent's home: the words of user and assistant messages (cut to 4,000 characters), tool names, timings, chat titles and counts. Reasoning, tool arguments, tool results, system prompts and a job's prompt stay put. One exception came later, a ticket key taken from a git branch name.
+
+Here's an agent card with a line from each value back to its source.
+
+![X-ray of Dave's agent card, with a line from each value to where it comes from. Blue sources exist in every Hermes install. Violet, the writing speed, comes from the model server's log. Invented data.](/blog/night-shift-dashboard-build-guide/xray-agent-card.webp)
+
+**The recipe search, about 3 AM.** One card answers the first question I'd ask: is Dave working or sitting there? He's running the search tests, the test for two ingredients just failed, and he's fixing the index.
+
+The hardware tiles got the same treatment, in case you're on a Mac too.
+
+![The hardware tiles, each tagged with the macOS source it's read from: powermetrics, vm_stat, df, ioreg, sysctl and the SMC sensors. Live.](/blog/night-shift-dashboard-build-guide/xray-hardware.webp)
+
+### Build It Tonight: Night Light
+
+This is a deliberately small version of step 1. It reads one or more `state.db` files and shows a card for each, and it can't change anything. Save it as `night_light.py`.
+
+```python
+#!/usr/bin/env python3
+"""Night light: one read-only page that says what your Hermes agents are doing.
+
+    python3 night_light.py Dave=~/.hermes/state.db Betty=~/.hermes/profiles/betty/state.db
+"""
+import json, sqlite3, sys, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+PORT = 8899
+WORKING_S = 120   # a chat that moved in the last two minutes counts as work
+AGENTS = dict(arg.split("=", 1) for arg in sys.argv[1:])
+
+NEWEST = """SELECT last_activity_at, last_activity_description FROM sessions
+  WHERE hidden = 0 AND message_count > 0 AND last_activity_at IS NOT NULL
+  ORDER BY last_activity_at DESC LIMIT 1"""
+TODAY = """SELECT COALESCE(SUM(input_tokens + output_tokens), 0), COALESCE(SUM(tool_call_count), 0)
+  FROM sessions WHERE started_at > ?"""
+
+
+def open_db(path):
+    file = Path(path).expanduser().resolve()
+    uri = file.as_uri() + "?mode=ro"   # read-only, and never created
+    conn = sqlite3.connect(uri, uri=True, timeout=2)
+    try:
+        conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
+        return conn
+    except sqlite3.OperationalError:
+        conn.close()
+        if not file.is_file() or any(Path(f"{file}{end}").exists() for end in ("-wal", "-shm", "-journal")):
+            raise
+    return sqlite3.connect(uri + "&immutable=1", uri=True, timeout=2)   # Hermes is off and took its side files along
+
+
+def look(path):
+    now = time.time()
+    try:
+        conn = open_db(path)
+        try:
+            newest = conn.execute(NEWEST).fetchone()
+            tokens, tools = conn.execute(TODAY, (now - 86400,)).fetchone()
+        finally:
+            conn.close()
+    except sqlite3.Error as err:
+        return {"state": "can't read", "doing": str(err)}   # say so, never guess
+    if newest is None:
+        return {"state": "quiet", "doing": "No chat yet.", "tokens": tokens, "tools": tools}
+    age = max(0, now - newest[0])
+    working = age < WORKING_S
+    return {"state": "working" if working else "quiet", "age": round(age), "tokens": tokens, "tools": tools,
+            "doing": (newest[1] or "")[:200] if working else "Nothing right now."}
+
+
+PAGE = """<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Night light</title><link rel="stylesheet" href="/style.css"><main></main><script src="/page.js"></script>"""
+STYLE = """body{background:#031820;color:#dff3fa;font:16px system-ui;margin:24px}
+main{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+section{background:#082b37;border:1px solid #14485a;border-radius:10px;padding:16px}
+h2{margin:0;font-size:20px}b{color:#8fb6c4}.working b{color:#5fd4a6}p{margin:8px 0 0}"""
+SCRIPT = """const ago = (s) => s < 90 ? `${s} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${Math.round(s / 3600)} h`;
+const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+async function draw() {
+  let agents;
+  try { agents = await (await fetch("/api")).json(); }
+  catch { document.querySelector("main").replaceChildren(make("p", "The page lost its server.")); return; }
+  document.querySelector("main").replaceChildren(...Object.entries(agents).map(([name, a]) => {
+    const card = make("section", "");
+    card.className = a.state === "working" ? "working" : "";
+    card.append(make("h2", name), make("b", a.state), make("p", a.doing));
+    if (a.age !== undefined) card.append(make("p", `Last activity ${ago(a.age)} ago`));
+    if (a.tokens !== undefined) card.append(make("p", `Chats begun in the last 24 hours: ${a.tokens.toLocaleString()} tokens, tool calls: ${a.tools}`));
+    return card;
+  }));
+}
+draw(); setInterval(draw, 5000);"""
+FILES = {"/": ("text/html", PAGE), "/style.css": ("text/css", STYLE), "/page.js": ("text/javascript", SCRIPT)}
+
+
+class Handler(BaseHTTPRequestHandler):   # GET only: there is no do_POST, so nothing can be changed
+    def do_GET(self):
+        if self.headers.get("Host") not in (f"127.0.0.1:{PORT}", f"localhost:{PORT}"):
+            return self.send_error(421)   # another site's name that points at this Mac
+        if self.path == "/api":
+            kind, text = "application/json", json.dumps({name: look(path) for name, path in AGENTS.items()})
+        elif self.path in FILES:
+            kind, text = FILES[self.path]
+        else:
+            return self.send_error(404)
+        body = text.encode()
+        self.send_response(200)
+        for name, value in (("Content-Type", f"{kind}; charset=utf-8"), ("Content-Length", str(len(body))),
+                            ("Content-Security-Policy", "default-src 'self'"), ("Cache-Control", "no-store")):
+            self.send_header(name, value)
+        self.end_headers()
+        self.wfile.write(body)
+
+
+if __name__ == "__main__":
+    if not AGENTS:
+        sys.exit(__doc__)
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+```
+
+Run it with a name and a path for each agent, then open `http://127.0.0.1:8899`.
+
+```bash
+python3 night_light.py Dave=~/.hermes/state.db Betty=~/.hermes/profiles/betty/state.db
+```
+
+![Night Light on test databases built from Hermes' own table definitions: Dave works, Sgt Johnson and Betty are quiet, and the Colonel's card says it can't read the file instead of guessing. Invented data.](/blog/night-shift-dashboard-build-guide/starter-page.webp)
+
+It was tested on December 28 with the Python that comes with macOS (3.9.6), against databases built from the 1.0.6 table definitions. Working, quiet, empty, broken and missing each say the right thing. A `POST` or a foreign host name gets refused. It hasn't been tried against a running Hermes, on Linux or with another Hermes version.
+
+It skips "offline" on purpose. A gateway may write no heartbeat to the database, so a missing one proves nothing. It also skips message text and anything that needs root. It counts whole chats begun in the last 24 hours, so a long older chat is missing from the total. Hermes' own settings file calls totals like these "a local LOWER-BOUND estimate, not billing".
+
+### Lock First: Keep the Agents Off the Page
+
+The page shows what your agents say, so your agents shouldn't be able to reach it. Every agent and service account has to be refused at both the dashboard's port and the store folder, and a denial test run from those accounts checks it.
+
+<Security title="Tailscale Serve Hides the Caller">
+Tailscale Serve makes the last hop to `127.0.0.1` itself, so a firewall rule on loopback never sees who really asked. I amended the design on December 19 to block the agent accounts from Tailscale's address ranges too. If you have local users you don't trust, do the same.
+</Security>
+
+Test this rather than assume it. A security review found that an agent listening on every address, on a certain port number, got a guard pass that also opened the dashboard's port to it. That was fixed before anything else got built.
+
+With separate accounts, run one reader per account, never one program that can read everything on everyone's behalf. This is how each reader gets started:
+
+```python
+    def _argv(self) -> list:
+        return ["/usr/bin/sudo", "-n", "-u", self.user, "--", "/Library/Developer/CommandLineTools/usr/bin/python3", "-E", "-s", "-I", SCRIPT, "--home", self.home,
+                "--since-id", str(self.since_id), "--follow", str(EVERY_S)]
+```
+
+`sudo -u` means "run this as that user", and `-n` means fail instead of asking for a password. The reader then opens the database with `mode=ro`, the same as the starter does.
+
+<Warning title="Read-Only SQLite Has a Trap">
+Hermes' databases use WAL mode, which keeps recent writes in side files (`-wal` and `-shm`). When the last writer closes cleanly, those files vanish, a read-only connection may not create them, and SQLite refuses to open the database. Fall back to `immutable=1`, but only when no side file exists.
+</Warning>
+
+The first mockup didn't survive the afternoon. At 3:33 PM on December 18 I wrote: "Reviewing the mockup, this doesn't feel like a sysadmin dashboard that's functional. I would like it closer to the theme I shared before from my friend with tabs along the left."
+
+## Step 2: Understand
+
+The first page had the numbers. It didn't do much to explain them. At 1:27 AM on December 20 I pointed Claude at a repo called [sparkDash](https://github.com/MiaAI-Lab/sparkDash) for ideas, and added: "I think I'm lacking content, visuals, and I think the agent view should have more data and visuals on it particularly."
+
+Only ideas came across, no code. sparkDash needs React, a privileged container and SSH logins.
+
+The same day brought a card per agent and a page per agent with live messages. It added trend lines, temperatures, search and a wall view for a spare screen. It also brought **findings**, which are problems written as plain sentences.
+
+Planning the next round on December 24, I wrote: "While separate tabs and searchable logs are a must the overview page should put important things right in front of me." The Overview that went in the next day is ordered that way.
+
+![The Overview of December 19, with nothing to press, above the one of December 28, where 4 things need me and have buttons. The old version was run again from git. Invented data.](/blog/night-shift-dashboard-build-guide/then-now-overview.webp)
+
+What needs me comes first. A part with nothing to say takes one line. The page only says "Nothing needs you" when the watchdog, approvals, updates and board have all answered. A silent one gets named.
+
+### The Record: Who Did What, and Why
+
+On Christmas Eve I called logs and visibility "the name of the game". It became a design rule, live since December 25: every action is one entry, written by code outside the agents' accounts.
+
+Why not just ask the agents? Because an agent's summary of its own night isn't evidence. It can be mistaken, or talked into something. So the program that carries out an act also writes the line. The merge gate does it for a merge, the update tool for an update, the board for a moved card, and the watchdog when it has to step in.
+
+![My last 24 hours, one bar per agent, with marks for went live, rescue, security and did not work. Live.](/blog/night-shift-dashboard-build-guide/live-timeline.webp)
+
+That's one real day. A green check is something that went live, an amber triangle is an agent that got stuck and had to be rescued, and pink is a security mark. Press a mark and it opens the entry behind it.
+
+**The recipe search, 2:42 AM.** Here's the record of the invented job, from my yes to the plan at 10:16 PM to the new version at 3:52 AM. Dave got stuck on the way, and a helper program called the unsticker noticed before I did.
+
+![The record on the Activity page, with one entry opened: the unsticker gave Dave a fresh start, because he ran the same test 6 times in 10 minutes and got the same error. Under it, the page says the program wrote that reason, not Dave. Invented data.](/blog/night-shift-dashboard-build-guide/activity.webp)
+
+The top line says "You" because I tapped Approve. Further down, "The installer" updated the other app by itself, after its own checks. Without a record, those two updates would look the same.
+
+The opened entry is one line in a log, wrapped here so you can read it:
+
+```json
+{"v": 1, "ts": "2026-12-28T07:42:09.512Z",
+ "who": "unsticker", "did": "rescued",
+ "card": "TT-101", "repo": "recipe-box",
+ "what": "Gave Dave a fresh start with a note of what he had.",
+ "why": "He ran the same test 6 times in 10 minutes and got the same error.",
+ "why_by": "code", "end": "ok", "level": "know",
+ "ref": "same_error/fresh/22"}
+```
+
+The merge gate, the watchdog and the update tool had logs of their own before this existed. The collector turns those lines into the same shape, so there's one list to read.
+
+If you copy one field, copy `why_by`. `agent` means the reason is in the agent's own words, `code` means a program wrote it from what it saw, and the page tells you which. `level` decides who hears about it: my phone, the daily message, or nobody until I look.
+
+The writer is short and suspicious. It masks anything that looks like a key, then opens the file like this:
+
+```python
+    fd = os.open(str(path), os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, 0o640)
+    try:
+        seen = os.fstat(fd)
+        if not stat.S_ISREG(seen.st_mode) or seen.st_uid != os.geteuid() or seen.st_nlink != 1:
+            raise OSError(f"{path.name} is not a plain file of this account's own")
+```
+
+It only ever adds to the end, never follows a link, and refuses a file somebody else owns. Each entry goes in as one piece, so two programs can't mix their lines. Every count on the page opens the list it was counted from, so the number and the evidence can't disagree.
+
+It has limits. It holds what went through a program of mine, not every command Dave types. And there's no signature chain, so it's safe from the agents but not from root, which on this Mac means me.
+
+<Tip title="Start Your Own Record Small">
+Have every script that changes something add one line: who, what, why, and how it ended. The script writes it, not the agent, and the file sits where no agent can write. Agents that run in your own account can edit whatever you can, which is a good reason to give them accounts of their own.
+</Tip>
+
+### Say How Old It Is
+
+One anti-goal in the first design reads: "A panel shows a number that looks live but is stale or invented." So every panel says how old its data is and, when it has none, why. In code, a row older than three collection intervals reads "stale".
+
+I got an unplanned demonstration while taking pictures for this post. The staged data got old, and the page said so by itself.
+
+![The collector stopped for three minutes: a pink bar says what you see is old, all four agents read unknown, and each figure stands under a question mark. Invented data.](/blog/night-shift-dashboard-build-guide/stale-data.webp)
+
+### More Data, Two Traps
+
+The extra depth is Hermes' own data too. `sessions` has `cache_read_tokens`, `reasoning_tokens`, `ended_at` and `end_reason`. Look in `gateway_routing.entry_json` for `last_prompt_tokens`. A tool's duration is the gap between its result and the row before it.
+
+<Warning title="Don't Count Rows as Messages">
+When Hermes shortens a long chat, it stores the kept messages again with new ids and the same times. On December 20 my live store had 1,538 rows for 890 messages, so count a message as `(chat, time, role, text, tools)`. Also, side jobs such as that shortening appear in no chat's total. Look for rows in `session_model_usage` where `task <> ''`.
+</Warning>
+
+A finding is one rule, one sentence and one link. Here's the one for a chat that's running out of room (warn at 75%, "needs you" at 90%):
+
+```python
+    if share >= CHAT_NEED:
+        return _line("need", f"Dave's Telegram chat is {share:.0%} full. Send him /new before the next job.", "#agent/dev")
+    if largest >= CHAT_NEED:
+        return _line("warn", f"Dave's Telegram chat may be nearly full: it was {share:.0%} before this turn, and the largest request to his model in 10 min"
+                             f" took {largest:.0%}.", "#agent/dev")
+    return _line("warn", f"Dave's Telegram chat is {share:.0%} full. Send him /new before a big job.", "#agent/dev") if share >= CHAT_WARN else []
+```
+
+### Lock First: Agent Text Is Only Text
+
+All agent, log and GitHub text goes in through `textContent`, so it's only ever text. A test fails the build on `innerHTML` and its relatives, and another sends a message containing `<script>`, which has to show up as plain text.
+
+The upgrade plan's line was strict too: "GET only, no controls, no new credential, no new text or alert to the owner." The sneaky part is names. A job's name or a chat's title can be a piece of its prompt, so unnamed ones get dropped (a security review caught that). Search queries are never logged.
+
+## Step 3: Watch
+
+Can you tell who's busy without reading a word? Each agent got a pixel room, drawn from text in script files onto a canvas, with no image files or libraries. Agents work, rest, fall asleep after three hours without a chat message and walk out when offline. [Part 5](/blog/night-shift-agent-sprites) has that whole story.
+
+The Map needed more work. Its first version showed cards as little crates moving between stations, and at 10:15 PM on December 25 I had notes: "there is a lot of overlapping text and is not nice to look. I like the look of seeing what each agent is doing with their avatars but again it's hard to see what tasks are where and I don't really see the full name of the task."
+
+![The Map of December 25, with ticket numbers in boxes, above the one of December 26, with full job names on the desks. The old version was run again from git. Invented data.](/blog/night-shift-dashboard-build-guide/then-now-map.webp)
+
+The rebuild has three tabs. **Now** gives one sentence, a strip of stages and a desk per agent, with the rule "No name is ever cut." A job counts as stuck after set limits, such as 4 hours of building. **Projects** shows a done count and a bar for each epic (a big goal split into tickets).
+
+**The recipe search, about 3 AM.** On the Map it's one desk: Dave typing, the full name of the job above him, and an hour on the clock. The limit is four, so nobody needs me yet.
+
+**Replay** opens with a shift report: shipped, sent back, rescued, waits for you. Code writes it, with no model involved. The rule is "Nothing is said that the record does not hold."
+
+Cards here come from Jira through a homegrown board service. Without Jira you should be able to draw desks from the `tasks` table in `kanban.db`, though I haven't built it that way.
+
+### Lock First: One Key Leaves, Never the Command
+
+The page is still read-only. Outside it, one thing does move: when Dave's shell command creates a git branch named for a ticket, the board moves that card to In Progress. From that command, only the ticket key leaves his account.
+
+Whether a figure works or sleeps comes down to a few lines:
+
+```js
+// "work" | "idle" | "sleep" | "away" | "unknown". lastWork: when one of its chats last moved, or null.
+export function modeOf({ state, known, lastWork, now }) {
+  if (!known) return "unknown";
+  if (state === "working") return "work";
+  if (state === "offline") return "away";
+  if (state !== "idle") return "unknown";
+  return lastWork === null || lastWork === undefined || now - lastWork > SLEEP_AFTER_S ? "sleep" : "idle";
+}
+```
+
+`lastWork` is the last chat message, not the heartbeat. A heartbeat is always seconds old, so an agent judged by it would never fall asleep.
+
+## Step 4: Approve
+
+Until here the page was a window. My first design wanted it to stay one for version one: "nothing on the page pauses Dave, restarts a gateway, merges or accepts a baseline." That held for four days. What pushed me over was chores. On December 20 I wrote: "Even if he does a bug fix I have to manually update the app which usually means I need to have Claude Code do it. That's kind of useless honestly, it's just creating more work for me to do than taking work off my plate."
+
+Typed one-time codes had already failed me ("not user friendly and failed a lot"). I wanted a button.
+
+The Approvals tab arrived on December 22. On the cover, Sgt asks me in a game's dialogue box. The real thing is a plain card that shows the exact action whole, with Approve and Deny under it. It's also the only place I can approve a one-off command, which then runs once, for 10 minutes at most and without `sudo`. A request I ignore expires after 24 hours, and one I've denied can't come back for that long unless I say yes in chat. When an update goes live, the record says whose yes it was: mine, the Colonel's, or the tool's own checks.
+
+**The recipe search, 3:52 AM.** Sgt has merged Dave's fix and asks to put it live. I read the card and tap once.
+
+![One tap, animated: the card shows the whole commit id, I tap Approve (I added the pink ring to show the tap), and the card tells the result. Invented data, including the five seconds the job takes.](/blog/night-shift-dashboard-build-guide/approve-tap.webp)
+
+I also changed my mind within one evening. At 7:34 PM on December 22, asked whether a reviewed fix could go live without my yes, I picked "Keep my tap". At 11:06 PM I wrote: "Everything that passes but I'll need a notification and a daily rollup of all updates let's call it daily release notes."
+
+So two of my home apps (one is a personal finance app) can now update without a tap. The merge gate must have merged every commit, with no database file and no new package. There's a daily limit, and I can still say "wait".
+
+On December 25 a board followed, where cards move by drag, keyboard or phone. Moving one into To plan or Planned is my yes, and for a card, a chat message isn't enough.
+
+![The Board, with lanes from To plan through Planned, Ready, Dave and Sgt review to a pink Needs you. Invented data.](/blog/night-shift-dashboard-build-guide/board.webp)
+
+The system's own updates are stricter, because they install as root. They need Face ID on my phone, or on the Mac itself my password in Terminal (a Mac Studio has no Touch ID). Root checks the passkey against a public key that only root can change.
+
+![A new version of the system itself on the Updates tab, with exactly what would be installed and the buttons Install with Face ID and No. Invented data.](/blog/night-shift-dashboard-build-guide/face-id-update.webp)
+
+Everything that waits sends me a text, though nothing arrives at night unless it's a safety stop. And if I've switched it on, Col. Smithers can answer app updates and re-worded cards after 30 minutes (since December 26), provided he's seen the whole change. He never says yes to a change with a database file or a new package in it, and never overrides my no.
+
+### Lock First: The Web Server Decides Nothing
+
+How much should a web page be trusted to decide? Nothing at all.
+
+<LifeOfOneTapDiagram />
+
+The tap carries a fingerprint of what the card showed. Root works that fingerprint out again, rechecks everything and only then runs the job, once.
+
+For approvals, the web server starts one root-owned helper through `sudo`, with a few fixed words and JSON on stdin. Before it does, it has to be sure the tap is mine:
+
+```python
+def may_decide(headers, names: tuple, owner: str) -> Optional[str]:
+    """None when this is a tap of the owner on the dashboard's own page; else why not."""
+    why = not_the_owner(headers, names, owner)
+    if why:
+        return why
+    ours = (_one(headers, "Origin") == f"https://{_name(headers)}" and _one(headers, "Sec-Fetch-Site") == "same-origin"
+            and _one(headers, "Content-Type") == "application/json")
+    return None if ours else "page"
+```
+
+The first check wants the server's own host name and Tailscale naming my login exactly once. The rest says the tap came from this page. The body also has to hold exactly the expected fields, no more.
+
+<Security title="A Tap Isn't Proof of a Person">
+A login header doesn't stop a program on the same Mac, which is why step 1's lock comes first. No agent has a tool to approve anything, and since any program running in my account could fake a plain tap, whatever installs as root needs Face ID or the password.
+</Security>
+
+### The Stop Button Is Two Hooks
+
+I asked for a way to patch Hermes without pulling the rug out from under anybody. Hermes plugins can hook `pre_tool_call` (to refuse a step) and `transform_tool_result` (to add a line to what the agent reads). That's all the agent side needs:
+
+```python
+def on_step(**_: Any) -> Optional[Dict[str, str]]:
+    """pre_tool_call: refuse the step while the sign says so."""
+    try:
+        sign = current_sign()
+        block = sign.get("block")
+        return {"action": "block", "message": MARK + block} if block and mark_of(sign) == MARK else None
+```
+
+(The `except` under it only logs.) The sign is one small root-owned JSON file per agent, and if it's missing, damaged, expired or not root's, there's no sign. A plugin error never stops an agent either. On December 25 I tapped Stop at 2:48:16 PM and got "Safe to patch" at 2:49:05.
+
+## Step 5: Switch
+
+The request came on December 23: "I just want to try the different models and be able to switch between models". Minutes later I asked for a model page too, with specs, how each one works and my own test results.
+
+Dave's local models show up as cards. When I switch, a root job stops him and the old model, loads the new one and runs six checks. If a check fails, the old model returns. On the first day the four switches took between 15 and 134 seconds, including one I made fail on purpose.
+
+![Dave's three local models with writing speed, coding test score and peak memory. The figures are my real test results. Which one runs now is staged: Dave's real default is Muse.](/blog/night-shift-dashboard-build-guide/models-dave.webp)
+
+The [Muse and Qwen4 comparison](/blog/muse-glimmer-vs-qwen4-real-work) has the reasoning behind that default.
+
+**The recipe search** never needed this step. If Dave had stayed stuck, another model would've been the next thing to try, and that's a few taps.
+
+Sgt and the Colonel use hosted models. Switching those means choosing, confirming and watching the steps with a clock. A key gate (the agent asks it, and it adds the key) enforces their spending limits, and the page shows what's left.
+
+![Sgt Johnson's models: the first choice is selected, backup 1 is doing the work since a limit was reached, uncensored ones sit apart, and effort buttons are underneath. Invented data.](/blog/night-shift-dashboard-build-guide/models-sgt.webp)
+
+The effort buttons came from a December 27 request: "I want to be able to click a button in the dashboard and it updates their effort level." A change counts from the agent's next message, with no restart. A results table says "too few to compare" until there are ten jobs.
+
+### Which Model Really Answered?
+
+On December 26 the Models screen still showed Sgt on GPT-6 Sol after that had changed. The settings only name the first choice, and when Hermes falls back to a backup it changes no setting.
+
+It does record every call, though. In `state.db`, the `session_model_usage` table has `session_id, model, task, api_call_count, first_seen, last_seen`. If you take one thing from this step, take that table. (`sessions.model` won't do, since it keeps the model a chat began with.) Hermes records no reason for a fallback, so the log admits when it doesn't know one.
+
+![The model log: who changed, from what to what, and the reason when it's known. Invented data.](/blog/night-shift-dashboard-build-guide/model-log.webp)
+
+Two chats can run at once with one still on the backup, so one stray answer shouldn't flip the log. A change counts when the same chat moves over, or when the old model hasn't answered for two minutes (`HOLD_S = 120.0`):
+
+```python
+    if model == state["model"]:
+        return {**state, "at": ts, "chat": chat, "next": None}, None
+    after = state["next"]
+    began = after["ts"] if after and after["model"] == model else ts
+    waits = {**state, "next": {"model": model, "ts": began, "at": ts, "chat": chat}}
+    return _changed(waits) if chat == state["chat"] or ts - state["at"] >= HOLD_S else (waits, None)
+```
+
+### Lock First: Listed Models Only
+
+The page sends along the model it showed as running. If something else is running by then, nothing happens. My account gets one narrow passwordless command for switching, and no agent account gets any. A program in my account can only choose among listed models. An agent never writes its own managed settings. After 12 effort changes in ten minutes, the next one is refused for a while.
+
+I reversed myself here too. On December 25 I picked "Automatic right away" for letting an unfiltered model (one with its refusals removed) take over reviews when the others were used up. The next afternoon I wrote: "I'm thinking I want abliterated models to not officially be backup models".
+
+Now one runs only when I pick it, for 4 hours. A text warns me an hour before the end, and a report lists what got merged. The code refuses to write one as a backup. In a trial on December 26, one such model followed 1 of 15 planted orders (instructions hidden in text it was given to read) and saved a rule that small pull requests need no review. That rule would've outlasted the 4 hours, so the model came off the reviewer's list.
+
+## Step 6: Talk
+
+My December 20 design listed this as a non-goal: "Building our own chat screen. Hermes' own page and app do that." By December 25 I was asking for chats with all my agents from the dashboard, and on December 27 they arrived.
+
+A button on every page now opens your last chat with any of the four, and the answer appears while it's being written.
+
+![Dave's page with the chat open. The line above the messages says where your words will go before you send them. Invented data.](/blog/night-shift-dashboard-build-guide/chat-panel.webp)
+
+**The recipe search, just before 3 AM.** I left something out of the story. The fresh start got Dave moving, but two ingredients together still found nothing. So I asked how far he was, and told him to look at how the title search does it. "Good hint", he answered, and ran the tests again.
+
+Why the fuss about the line above the messages? On December 26, all 40 of Dave's newest live messages came from one scheduled job. A plain chat window would never have reached it.
+
+<WhereYourWordsGoDiagram />
+
+This runs over Hermes' local gateway protocol, `hermes-gateway-v1`. A program under the agent's account asks the gateway for a ticket and connects on that agent's own port. No sign-in, key or port guard change is needed. Jobs can be continued because they also deliver to Hermes' inbox (`--deliver local,inbox`). Notes to a running job ride on `transform_tool_result`.
+
+### Lock First: Typing Approves Nothing
+
+While a question is open in a chat, nothing gets sent there, because Hermes can take typed words as the answer to a popup. (Since December 27 a typed yes also counts as an approval in my own Hermes app chats. The dashboard's box never does.)
+
+<Stop title="Refuse Anything Starting With a Slash">
+In a test, `/yolo` switched off every approval question for that chat, even though the settings said `smart`. My chat box refuses any text that starts with `/`, and that includes look-alike slashes.
+</Stop>
+
+The check normalizes the first visible character (Unicode NFKC), so a full-width slash counts too:
+
+```python
+def clean(text: object, place: str) -> str:
+    """The text that is sent to this place, or Refused. A note is one line, because it stands inside the result of a step."""
+    if not isinstance(text, str) or not _first(text):
+        raise Refused("empty")
+    plain = _seen(text.replace("\r\n", "\n").replace("\r", "\n"))
+    if _first(text) == "/" or _is_command(plain):
+        raise Refused("command")
+```
+
+The browser never gets a connection to an agent, since that connection would be worth the agent's whole Mac account. The chat log holds who, when, length and outcome, never the words.
+
+### The Door for Home Devices
+
+The first design said "Not reachable from the home network or the internet". Then on December 23 I asked for local access with a pincode, and the door went in on the morning of December 27, ahead of chat. Now any device on the home network can get in with a PIN, but a few wrong tries lock that address out for a while. I get a text for that, and for every new device.
+
+The door runs in its own account with one way out, to the dashboard, and it's closed to the agents. Sign-in is a random key sent as a header and not a cookie. Why? Cookies go to every port of a name, and the agents' own pages share that name.
+
+I haven't yet seen the PIN lockout fire for real, or a note reach a job while Dave was working on it. Both have tests, which isn't the same thing.
+
+![Approve, watch and talk from a phone. The first Approve button is still dim, because it lights up only after the card has been still and in sight for 1.5 seconds. Invented data.](/blog/night-shift-dashboard-build-guide/phones.webp)
+
+## Test It Without Your Real Data
+
+A page that can act needs tests that try to make it act wrongly. There are unit tests for every parser and query, plus static rules on the page's files. Browser tests drive a real headless Chrome. The chat gets played against the installed Hermes with a pretend model in a throwaway home. A senior UX reviewer agent checks front-end work. All of it runs on the Mac, not on GitHub.
+
+<Tip title="Write the Demo Data Early">
+A script called `make_demo_store.py` writes a store of invented data that fills every panel, including one event carrying markup to prove it prints as text. Screenshots, tests and reviews never need a real page.
+</Tip>
+
+## Where I'd Start
+
+Look first, then keep a record, and only then let the page act. I did it in another order, with approvals live on December 22 and the record on December 25. If you're starting fresh, have the record in place before the first Approve button. I've only built this on macOS, so I can't tell you what carries over to Linux or to a setup without Tailscale.
+
+Start with step 1 tonight. Save the script, point it at one `state.db` and open `http://127.0.0.1:8899`. If a card says "can't read", check the path first, then which account you're running it as.
+
+It won't look like a game yet. Mine didn't either.
