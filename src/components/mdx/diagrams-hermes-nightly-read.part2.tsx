@@ -54,7 +54,7 @@ export function TheKeyThatWasNotThereDiagram({ caption }: DiagramProps) {
     <DiagramLightbox
       caption={
         caption ??
-        "Dave's sandbox holds no GitHub key. The intended road goes through the key gate, which signs the request. His own command aimed straight past it with an empty sign-in header, so there was no key to leak. The nightly read saw the shape of that command afterwards, raised the alarm and paused him."
+        "Dave's sandbox holds no GitHub key. The intended road goes through the key gate, which signs the request. His own command aimed past it with an empty sign-in header, so there was no key to leak. The same line also used the key gate, whose address the nightly rules did not know. They read a key's name next to a strange address as a leak, raised the alarm and paused him."
       }
     >
       <EditorialFrame
@@ -76,7 +76,7 @@ export function TheKeyThatWasNotThereDiagram({ caption }: DiagramProps) {
           <NodePanel x={310} y={90} w={260} h={94} accent="emerald" emphasis title="Key gate" titleSize={18} sub={["signs on the way out,", "Dave never sees the key"]} subSize={13} />
         </g>
         <g className="hnk-cmd">
-          <NodePanel x={310} y={212} w={260} h={110} accent="amber" terminal title="His own command" titleSize={17} sub={["Bearer $GH_TOKEN", "the variable is empty"]} subSize={13} />
+          <NodePanel x={310} y={212} w={260} h={110} accent="amber" terminal title="His own command" titleSize={17} sub={["names $GH_TOKEN (empty),", "clones by the gate"]} subSize={13} />
         </g>
         <g className="hnk-hub">
           <NodePanel x={660} y={90} w={200} h={232} accent="muted" title="GitHub" titleSize={20} />
@@ -115,7 +115,7 @@ export function TheKeyThatWasNotThereDiagram({ caption }: DiagramProps) {
 
         <NodePanel x={20} y={380} w={250} h={100} variant="dashed" accent="muted" title="It does not block" titleSize={17} sub={["it only reads what", "Dave had already tried"]} subSize={13} />
         <g className="hnk-read">
-          <NodePanel x={310} y={380} w={260} h={100} accent="cyan" title="Plain rules" titleSize={18} sub={["see the shape of", "a key being sent out"]} subSize={13} />
+          <NodePanel x={310} y={380} w={260} h={100} accent="cyan" title="Plain rules" titleSize={18} sub={["a key's name next to an", "address they don't know"]} subSize={13} />
         </g>
         <FlowLine id="hnr-key" d="M570,430 L610,430" accent="red" width={2} />
         <g className="hnk-alarm">

@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here.
 
+## 2027-01-02 - Backlog draft corrected: why the nightly read raised its loudest alarm
+
+### What changed
+- **Changed** the nightly-read draft and its key diagram: the alarm did not come from signing in to GitHub directly. It came from one command line that named a key and also used the key gate, whose address the nightly rules did not know.
+- **Changed** the line about the agent's rulebook: the corrected rules are written, but not installed yet.
+
+### What was learned
+- A cause that sounds reasonable is still a guess. Running the rules on each half of the command, and then on both together, showed that neither half raised the alarm by itself.
+
 ## 2027-01-02 - Backlog draft: My GPU Was at 100% and Every AI Agent Was Idle
 
 ### What changed

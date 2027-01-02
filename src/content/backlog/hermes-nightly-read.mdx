@@ -209,19 +209,21 @@ On December 31, and again on January 1, the rules raised the loudest alarm at 12
 
 ![Invented data modelled on the real case. An alarm reading A key was sent off the Mac, stamped 12:32 AM and marked in pink as sent to your phone at once, above a one-line note of advice to Dave to use the tools he was given instead of writing his own web request.](/blog/hermes-nightly-read/alarm-and-coaching.png)
 
-What the rule had seen was a command shaped like this (repository left out):
+What the rule had seen was one command line that did two things (shortened here, with the address left out):
 
 ```bash
-curl -sS -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/...
+curl -sS -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/...; git clone http://<key gate>/...
 ```
 
-That's a sign-in header headed straight for GitHub. By the book, it's exactly what a leaving key looks like.
+The first half names a key and signs in to GitHub with it. The rules know GitHub, so by itself that half stays quiet. The second half talks to an address the rules don't know. A key's name and a stranger's address in one line is what a leaving key looks like, so the alarm went off.
 
-There was no key, though. Dave's GitHub key had been moved out of his sandbox (the walled-off space where his commands run). Now he asks a **key gate**, which signs the request on its way out and never shows him the key. His sandbox settings even say so in a comment: "no key enters the sandbox: git and GitHub go through the key gate". The variable in that command was empty. ([Part 3](/blog/hermes-deployment-part-3-accounts-keys-and-going-live) covers his accounts and keys.)
+Only there was no key. Dave's GitHub key had been moved out of his sandbox (the walled-off space where his commands run). Now he asks a **key gate**, which signs the request on its way out and never shows him the key. His sandbox settings even say so in a comment: "no key enters the sandbox: git and GitHub go through the key gate". The variable in that command was empty.
+
+And the stranger? That was the key gate. Nobody had told the night watch about it, so one of my guards reported the other. ([Part 3](/blog/hermes-deployment-part-3-accounts-keys-and-going-live) covers his accounts and keys.)
 
 <TheKeyThatWasNotThereDiagram />
 
-So was the alarm wrong? Half wrong. Nothing leaked, but twice Dave had tried to go round the road built for him.
+So was the alarm wrong? Mostly. Nothing leaked, and the suspicious address was my own. But the first half of that line did try to go round the road built for him, and it did so on two nights.
 
 On December 31 the Colonel called it a false alarm. His report said the command "was refused by his command guard (for another part of it), so none of it ran", and then: "Only you can let him work again (Face ID). My advice: let him."
 
@@ -231,9 +233,11 @@ At 5:15 AM the Colonel also left Dave one line of coaching:
 
 > For facts about a repository or a pull request, use the tools you were given instead of writing your own web request to GitHub.
 
-Then came the awkward bit. The rulebook I gave Dave still spells out that very command, with an exception a few lines further down for when the key gate is there. He was probably following my instructions. I'd gone looking for a misbehaving agent and found my own paperwork, still unfixed as I write this.
+Then came the awkward bit. The rulebook I gave Dave still spells out that very command, with an exception a few lines further down for when the key gate is there. He was probably following my instructions. I'd gone looking for a misbehaving agent and found my own paperwork. The corrected rules are written, but not installed as I write this.
 
-I do like how the two layers covered for each other. The key gate made the mistake harmless, and the nightly read made it visible to me.
+I only found the real cause by running the rules on that command again, piece by piece. My first explanation, that signing in to GitHub directly had set off the alarm, was wrong, and it sounded perfectly reasonable.
+
+I still like how the two layers covered for each other. The key gate made the mistake harmless, and the nightly read made it visible to me.
 
 ## What It Can't Do
 
