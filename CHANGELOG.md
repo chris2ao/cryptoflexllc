@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## 2027-01-02 - Backlog draft: the corrected rules are installed
+
+### What changed
+- **Changed** one paragraph of the nightly-read draft: the corrected rulebook and the nightly rules that know the harmless pair of commands are installed now. They have not been through a night yet.
+
+### What was learned
+- A draft that says what is not done yet needs a second look right after the work lands.
+
 ## 2027-01-02 - Backlog draft corrected: why the nightly read raised its loudest alarm
 
 ### What changed
