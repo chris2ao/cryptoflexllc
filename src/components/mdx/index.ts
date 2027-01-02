@@ -403,3 +403,11 @@ export {
 export {
   WhereYourWordsGoDiagram,
 } from "./diagrams-night-shift-dashboard-build-guide.part2";
+export {
+  NightlyReadFunnelDiagram,
+  NightlyReadHomeBoundaryDiagram,
+  NightlyReadAlarmGradesDiagram,
+} from "./diagrams-hermes-nightly-read";
+export {
+  TheKeyThatWasNotThereDiagram,
+} from "./diagrams-hermes-nightly-read.part2";

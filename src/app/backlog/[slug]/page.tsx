@@ -281,6 +281,10 @@ import {
   DashboardSixStepsDiagram,
   DashboardDataPathDiagram,
   LifeOfOneTapDiagram,
+  TheKeyThatWasNotThereDiagram,
+  NightlyReadFunnelDiagram,
+  NightlyReadHomeBoundaryDiagram,
+  NightlyReadAlarmGradesDiagram,
 } from "@/components/mdx";
 
 export const dynamic = "force-dynamic";
@@ -677,6 +681,10 @@ export default async function BacklogPostPage({ params }: Props) {
               DashboardSixStepsDiagram,
               DashboardDataPathDiagram,
               LifeOfOneTapDiagram,
+              TheKeyThatWasNotThereDiagram,
+              NightlyReadFunnelDiagram,
+              NightlyReadHomeBoundaryDiagram,
+              NightlyReadAlarmGradesDiagram,
               YouTubeEmbed,
               img: ImageLightbox,
             }}

@@ -265,6 +265,10 @@ import {
   DashboardSixStepsDiagram,
   DashboardDataPathDiagram,
   LifeOfOneTapDiagram,
+  TheKeyThatWasNotThereDiagram,
+  NightlyReadFunnelDiagram,
+  NightlyReadHomeBoundaryDiagram,
+  NightlyReadAlarmGradesDiagram,
 } from "@/components/mdx";
 import {
   getAllPosts,
@@ -739,6 +743,10 @@ export default async function BlogPostPage({ params }: Props) {
                     DashboardSixStepsDiagram,
                     DashboardDataPathDiagram,
                     LifeOfOneTapDiagram,
+                    TheKeyThatWasNotThereDiagram,
+                    NightlyReadFunnelDiagram,
+                    NightlyReadHomeBoundaryDiagram,
+                    NightlyReadAlarmGradesDiagram,
                     YouTubeEmbed,
                     img: ImageLightbox,
                   }}

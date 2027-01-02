@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here.
 
+## 2027-01-02 - Backlog draft: My GPU Was at 100% and Every AI Agent Was Idle
+
+### What changed
+- **Added** a backlog draft, part 7 of the Hermes Deployment series, about the nightly read: plain rules first, then a local model, then a digest for the adviser agent.
+- **Added** four animated diagrams (alarm grades, the funnel of one night, what leaves the Mac, the key that was not there), a pixel-art cover, three animated clips and two stills.
+
+### What was learned
+- The dashboard's office art now loads from an image atlas, so the offline clip renderer needs a small stand-in for the browser's Image.
+- Checking the code before writing corrected two claims: the adviser starts from the digest but can open more, and the alarm about a leaving key fired on a command that had no key in it.
+
 ## 2026-12-28 - It Looks Like a Game, but It Runs My AI Agents: Build Your Own Hermes HQ
 
 ### What changed
